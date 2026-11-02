@@ -37,7 +37,10 @@ console.log('✔ Métricas da barra de vitais aprovadas!');
 
 // 2. Validar PHASES e shouldSkipPhase
 console.log('2. Validando PHASES e Fase 9 (Parceiros)...');
-const estadoCatalogosContent = fs.readFileSync(path.join(__dirname, '../src/compartilhado/criador/estado-e-catalogos.js'), 'utf8');
+const estadoCatalogosPath = fs.existsSync(path.join(__dirname, '../src/compartilhado/criador/estado-e-catalogos.ts'))
+  ? path.join(__dirname, '../src/compartilhado/criador/estado-e-catalogos.ts')
+  : path.join(__dirname, '../src/compartilhado/criador/estado-e-catalogos.js');
+const estadoCatalogosContent = fs.readFileSync(estadoCatalogosPath, 'utf8');
 assert(estadoCatalogosContent.includes("['Parceiros','Escolha e personalize seus companheiros e aliados.']"), 'Fase 9 Parceiros deve estar em PHASES');
 assert(estadoCatalogosContent.includes("['Progressão','Níveis, poderes de classe e multiclasse.']"), 'Fase 10 Progressão deve estar em PHASES');
 assert(estadoCatalogosContent.includes('step === 9') && estadoCatalogosContent.includes('characterHasPartnerChoices'), 'shouldSkipPhase(9) deve verificar characterHasPartnerChoices()');

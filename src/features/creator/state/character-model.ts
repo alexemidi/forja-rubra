@@ -42,6 +42,9 @@ export function defaultState(): CharacterState {
     finances: {
       startingLevel: 1,
       levelOneTibars: 0,
+      startingMoneyDiceCount: 4,
+      startingMoneyDieSize: 6,
+      startingMoneyBonus: 0,
       spent: 0,
     },
     origin: {
@@ -115,6 +118,7 @@ export function migratePersistedState(rawValue: any): CharacterState {
     finances:
       value.finances && typeof value.finances === 'object' ? { ...value.finances } : null,
   };
+  const hasSavedLevelOneFunds = migrated.finances?.levelOneTibars != null;
 
   if (!migrated.layoutVersion) {
     migrated.step = migrated.step === 1 ? 1 : Math.min(9, (Number(migrated.step) || 1) + 1);
@@ -135,10 +139,20 @@ export function migratePersistedState(rawValue: any): CharacterState {
     validCharacterLevel(migrated.identity.editingLevel),
   );
   migrated.finances = Object.assign(
-    { startingLevel: initial, levelOneTibars: 0, spent: 0 },
+    {
+      startingLevel: initial,
+      levelOneTibars: 0,
+      startingMoneyDiceCount: 4,
+      startingMoneyDieSize: 6,
+      startingMoneyBonus: 0,
+      spent: 0,
+    },
     migrated.finances || {},
     { startingLevel: initial },
   );
+  if (!hasSavedLevelOneFunds) {
+    migrated.finances.levelOneTibars = Math.max(0, Number(migrated.finances.startingFunds) || 0);
+  }
   migrated.stateSchemaVersion = STATE_SCHEMA_VERSION;
   return migrated as CharacterState;
 }

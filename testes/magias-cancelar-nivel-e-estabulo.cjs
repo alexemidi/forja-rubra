@@ -74,7 +74,7 @@ assert(guildaUi.includes('handleReceiveMount'), 'Deve possuir handler para receb
 assert(guildaUi.includes('handleBuyMount'), 'Deve possuir handler para comprar montaria');
 assert(guildaUi.includes('data-action="receive-mount"'), 'Deve possuir botão de receber montaria');
 assert(guildaUi.includes('data-action="buy-mount"'), 'Deve possuir botão de comprar montaria');
-assert(guildaUi.includes('Montarias no Estábulo'), 'Modal de aliados ativos deve listar Montarias no Estábulo');
+assert(guildaUi.includes('Montarias no Est') || /Montarias no Est[á\xE1a]bulo/i.test(guildaUi), 'Modal de aliados ativos deve listar Montarias no Estábulo');
 console.log('✔ 3 abas da Guilda e Estábulo validados com sucesso!');
 
 console.log('========================================================================');

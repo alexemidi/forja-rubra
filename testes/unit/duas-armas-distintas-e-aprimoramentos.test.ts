@@ -5,6 +5,51 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const RegrasEquipamento = require('../../src/regras/nucleo/equipamento.ts');
 
+test('Loadout inicial segue o estilo e escolhe a melhor combinação disponível', () => {
+  const weapons = [
+    { id: 'maca-marcial', rank: 2, grip: 'uma_mao', isMelee: true },
+    { id: 'adaga-simples', rank: 1, grip: 'leve', isMelee: true },
+    { id: 'espada-marcial', rank: 2, grip: 'uma_mao', isMelee: true },
+    { id: 'montante', rank: 2, grip: 'duas_maos', isMelee: true }
+  ];
+  const shield = [{ id: 'escudo-leve', rank: 1 }];
+
+  assert.deepEqual(
+    RegrasEquipamento.selecionarArmamentoInicial(weapons, shield, { duasArmas: true }),
+    { weaponId: 'maca-marcial', offhandId: 'adaga-simples', shieldId: 'none' }
+  );
+  assert.deepEqual(
+    RegrasEquipamento.selecionarArmamentoInicial(weapons, shield, { duasArmas: true, armaSecundariaGrande: true }),
+    { weaponId: 'maca-marcial', offhandId: 'espada-marcial', shieldId: 'none' }
+  );
+  assert.deepEqual(
+    RegrasEquipamento.selecionarArmamentoInicial(weapons, shield, { umaArma: true }),
+    { weaponId: 'maca-marcial', offhandId: 'none', shieldId: 'none' }
+  );
+  assert.deepEqual(
+    RegrasEquipamento.selecionarArmamentoInicial(weapons, shield, { armaEEscudo: true }),
+    { weaponId: 'maca-marcial', offhandId: 'none', shieldId: 'escudo-leve' }
+  );
+  assert.deepEqual(
+    RegrasEquipamento.selecionarArmamentoInicial(weapons, shield, { duasMaos: true }),
+    { weaponId: 'montante', offhandId: 'none', shieldId: 'none' }
+  );
+});
+
+test('Penalidade de duas armas só afeta armas empunhadas', () => {
+  const mainHand = { instanceId: 'main' };
+  const offHand = { instanceId: 'off' };
+  const naturalAttack = { instanceId: 'claw' };
+  const inventory = [mainHand, offHand, naturalAttack];
+  const equipment = { weaponId: 'main', offhandId: 'off', dualAttack: true };
+  const matches = (entry: { instanceId: string }, index: number, id: string) => entry.instanceId === id;
+
+  assert.equal(RegrasEquipamento.penalidadeAtaqueDuasArmasAplica(mainHand, 0, equipment, matches), true);
+  assert.equal(RegrasEquipamento.penalidadeAtaqueDuasArmasAplica(offHand, 1, equipment, matches), true);
+  assert.equal(RegrasEquipamento.penalidadeAtaqueDuasArmasAplica(naturalAttack, 2, equipment, matches), false);
+  assert.equal(RegrasEquipamento.penalidadeAtaqueDuasArmasAplica(mainHand, 0, { ...equipment, dualAttack: false }, matches), false);
+});
+
 test('Duas Armas Iguais: cada arma deve ser tratada como entidade distinta com instanceId próprio', () => {
   // Simula a lógica de consolidação de inventário
   const rawBackpack: any[] = [
@@ -477,4 +522,3 @@ test('Guardar item da Mão 2 na mochila: mantém Mão 2 vazia e exibe item na mo
   assert.equal(backpackEntries.some(e => e.instanceId === 'inst_maca_1'), false, 'A primeira maça continua equipada e NÃO deve estar na mochila');
   assert.equal(backpackEntries.some(e => e.instanceId === 'inst_escudo_1'), true, 'O escudo permanece na mochila');
 });
-

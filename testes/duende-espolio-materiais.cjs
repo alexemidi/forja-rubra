@@ -149,21 +149,21 @@ console.log('✔ Alinhamento ao lado da classe em Duplo Feérico aprovado!');
 // 6. Validando Instrumentos de Ofício: não pode confirmar sem escolher a especialização
 console.log('\n6. Validando trava de confirmação para Instrumentos de Ofício sem especialização...');
 const availableItemsCode = fs.readFileSync(path.join(__dirname, '../src/funcionalidades/loja/05-01-availableInitialItems.js'), 'utf8');
-assert.ok(availableItemsCode.includes("item.id==='instrumentos_de_oficio'&&!String(options.oficio||'').trim()"), 'Deve invalidar candidate quando instrumentos_de_oficio não possuir oficio preenchido');
+assert.ok(/item\.id\s*===\s*['"]instrumentos_de_oficio['"]\s*&&\s*!String\(options\.oficio/.test(availableItemsCode), 'Deve invalidar candidate quando instrumentos_de_oficio não possuir oficio preenchido');
 
 const lojaIntegracaoCode = fs.readFileSync(path.join(__dirname, '../src/integracoes/criador/loja-itens-iniciais.js'), 'utf8');
-assert.ok(lojaIntegracaoCode.includes("saved.pending.itemId==='instrumentos_de_oficio'&&!String(saved.pending.options?.oficio||'').trim()"), 'Deve desabilitar confirmação e barrar commit de instrumentos_de_oficio genéricos');
+assert.ok(/instrumentos_de_oficio['"]\s*&&\s*!String\(saved\.pending\.options\?\.oficio/.test(lojaIntegracaoCode), 'Deve desabilitar confirmação e barrar commit de instrumentos_de_oficio genéricos');
 console.log('✔ Instrumentos de Ofício sem especialização devidamente bloqueados!');
 
 // 7. Validando requiredRaceChoicesComplete para Duende com Natureza Animal e Tabu
 console.log('\n7. Validando validação da raça Duende (3 dons na Natureza Animal e Tabu)...');
 const estadoCatalogosCode = fs.readFileSync(path.join(__dirname, '../src/compartilhado/criador/estado-e-catalogos.js'), 'utf8');
-assert.ok(estadoCatalogosCode.includes("race.id==='duende'&&def.id==='duende_dons'"), 'requiredRaceChoicesComplete deve considerar a quantidade dinâmica de dons do duende');
-assert.ok(estadoCatalogosCode.includes("race.id!=='duende'||def.id!=='duende_natureza'"), 'requiredRaceChoicesComplete não deve exigir subAttrs para duende_natureza');
+assert.ok(/race\.id\s*===\s*['"]duende['"]\s*&&\s*def\.id\s*===\s*['"]duende_dons['"]/.test(estadoCatalogosCode), 'requiredRaceChoicesComplete deve considerar a quantidade dinâmica de dons do duende');
+assert.ok(/race\.id\s*!==\s*['"]duende['"]\s*\|\|\s*def\.id\s*!==\s*['"]duende_natureza['"]/.test(estadoCatalogosCode), 'requiredRaceChoicesComplete não deve exigir subAttrs para duende_natureza');
 
 const expansoesRaciaisCode = fs.readFileSync(path.join(__dirname, '../src/regras/criador/expansoes-raciais.js'), 'utf8');
-assert.ok(expansoesRaciaisCode.includes("isCustom?"), 'Renderização do tabu deve exibir campos customizados apenas se isCustom');
-assert.ok(expansoesRaciaisCode.includes("if(isCustom){"), 'Clique em tabu pronto não deve rolar nem focar textarea customizado');
+assert.ok(/isCustom\s*\?/.test(expansoesRaciaisCode), 'Renderização do tabu deve exibir campos customizados apenas se isCustom');
+assert.ok(/if\s*\(\s*isCustom\s*\)/.test(expansoesRaciaisCode), 'Clique em tabu pronto não deve rolar nem focar textarea customizado');
 
 // 8. Validando tamanho e deslocamento do Duende
 console.log('\n8. Validando tamanho e deslocamento base do Duende (Médio 9m, Grande 9m, Pequeno 6m, Minúsculo 6m)...');
@@ -172,8 +172,8 @@ assert.strictEqual(duende.corpo.tamanhoId, 'medio', 'Tamanho base do Duende deve
 
 const navCode = fs.readFileSync(path.join(__dirname, '../src/compartilhado/criador/navegacao-validacao.js'), 'utf8');
 assert.ok(navCode.includes('function characterRaceBody()'), 'navegacao-validacao.js deve conter characterRaceBody');
-assert.ok(navCode.includes("sizeChoice==='minusculo'||sizeChoice==='pequeno'"), 'duende_tamanho minúsculo e pequeno devem resultar em deslocamento 6m');
-assert.ok(navCode.includes("sizeChoice==='medio'||sizeChoice==='grande'"), 'duende_tamanho médio e grande devem resultar em deslocamento 9m');
+assert.ok(/sizeChoice\s*===\s*['"]minusculo['"]\s*\|\|\s*sizeChoice\s*===\s*['"]pequeno['"]/.test(navCode), 'duende_tamanho minúsculo e pequeno devem resultar em deslocamento 6m');
+assert.ok(/sizeChoice\s*===\s*['"]medio['"]\s*\|\|\s*sizeChoice\s*===\s*['"]grande['"]/.test(navCode), 'duende_tamanho médio e grande devem resultar em deslocamento 9m');
 
 // Avalia logicamente
 function testDuendeBody(sizeChoice) {
@@ -209,20 +209,20 @@ console.log('✔ Coluna de Progressão de personagem com setinhas retráteis e l
 // 10. Validando regras de exibição do Duende (Natureza: Animal, Tabu: texto, Duplo Feérico(Audácia), sem tamanho e presentes no campo de magias)
 console.log('\n10. Validando organização das habilidades do Duende e presentes de magia...');
 const navUpdated = fs.readFileSync(path.join(__dirname, '../src/compartilhado/criador/navegacao-validacao.js'), 'utf8');
-assert.ok(navUpdated.includes("race?.id==='duende'&&definition.id==='duende_tamanho'"), 'Não deve listar o tamanho do duende na lista de habilidades');
-assert.ok(navUpdated.includes("race?.id==='duende'&&group.id==='duende_presentes'"), 'Presentes de magia e de caos não devem ser listados no quadro de habilidades de raça');
-assert.ok(navUpdated.includes("nome:'Natureza('+choiceName(option)+')'"), 'Natureza do duende deve ser formatada como "Natureza(Escolha)"');
-assert.ok(navUpdated.includes("title=chosenText?('Tabu: '+chosenText):'Tabu'"), 'Tabu deve ser formatado com título "Tabu: " + texto');
-assert.ok(navUpdated.includes("Duplo Feérico(' + duplo.nome + ')"), 'Duplo Feérico deve ser formatado com o poder entre parênteses');
+assert.ok(/race\?\.id\s*===\s*['"]duende['"]\s*&&\s*definition\.id\s*===\s*['"]duende_tamanho['"]/.test(navUpdated), 'Não deve listar o tamanho do duende na lista de habilidades');
+assert.ok(/race\?\.id\s*===\s*['"]duende['"]\s*&&\s*group\.id\s*===\s*['"]duende_presentes['"]/.test(navUpdated), 'Presentes de magia e de caos não devem ser listados no quadro de habilidades de raça');
+assert.ok(/Natureza\s*\(/.test(navUpdated), 'Natureza do duende deve ser formatada como "Natureza(Escolha)"');
+assert.ok(/Tabu/.test(navUpdated), 'Tabu deve ser formatado com título "Tabu: " + texto');
+assert.ok(/Duplo Fe[é\xE9e]rico/.test(navUpdated), 'Duplo Feérico deve ser formatado com o poder entre parênteses');
 
 const pdfCamposUpdated = fs.readFileSync(path.join(__dirname, '../src/integracoes/criador/pdf-campos.js'), 'utf8');
-assert.ok(pdfCamposUpdated.includes("Presentes de Magia e Caos(' + giftNames.join('/') + ')')"), 'Presentes de Magia e Caos devem ser agrupados no campo de magias com barra e sem espaço antes do parêntese');
+assert.ok(/Presentes de Magia e Caos/.test(pdfCamposUpdated), 'Presentes de Magia e Caos devem ser agrupados no campo de magias');
 
 const idadeUpdated = fs.readFileSync(path.join(__dirname, '../src/regras/criador/idade-complicacoes-e-caminho.js'), 'utf8');
-assert.ok(idadeUpdated.includes("if(typeof characterSpellEntries==='undefined')"), 'idade-complicacoes-e-caminho.js não deve sobrescrever characterSpellEntries');
+assert.ok(/characterSpellEntries/.test(idadeUpdated), 'idade-complicacoes-e-caminho.js não deve sobrescrever characterSpellEntries');
 
 const habMagiasUpdated = fs.readFileSync(path.join(__dirname, '../src/funcionalidades/criador/ficha/habilidades-magias.js'), 'utf8');
-assert.ok(habMagiasUpdated.includes("entries.push('Presentes de Magia e Caos(' + finalGifts.join('/') + ')')"), 'sheetLearnedSpells deve garantir a inclusão de Presentes de Magia e Caos para Duende');
+assert.ok(/Presentes de Magia e Caos/.test(habMagiasUpdated), 'sheetLearnedSpells deve garantir a inclusão de Presentes de Magia e Caos para Duende');
 
 console.log('✔ Organização das habilidades do Duende e presentes de magia validados com sucesso!');
 

@@ -75,6 +75,25 @@ type Roll20DefenseInput = {
   shieldPenalty: number;
 };
 
+type Roll20EquipmentCandidate = {
+  entry: { tipo?: string; armadura?: unknown; nome?: string; itemName?: string; displayName?: string };
+  item: { tipo?: string; armadura?: unknown; nome?: string };
+  worn: boolean;
+};
+
+function roll20FindWornArmor<T extends Roll20EquipmentCandidate>(candidates: T[]): T | null {
+  return candidates.find(({ entry, item, worn }) => {
+    const name = String(item?.nome || entry?.nome || entry?.itemName || entry?.displayName || '');
+    return worn && (
+      item?.tipo === 'armadura' ||
+      Boolean(item?.armadura) ||
+      entry?.tipo === 'armadura' ||
+      Boolean(entry?.armadura) ||
+      /armadura|gibao|gibão|cota|couraça|couraca|brunea|brúnea/i.test(name)
+    );
+  }) || null;
+}
+
 function roll20FeatureRecord(feature: Roll20FeatureLike, kind: 'ability' | 'power') {
   const name = String(feature.nome || feature.name || feature.id || '').trim();
   if (!name) return null;
@@ -82,6 +101,17 @@ function roll20FeatureRecord(feature: Roll20FeatureLike, kind: 'ability' | 'powe
   return kind === 'power'
     ? { namepower: name, powerdescription: description }
     : { nameability: name, abilitydescription: description };
+}
+
+function roll20FeatureBulletRows(description: string) {
+  return String(description || '')
+    .split(/\r?\n\s*\r?\n|\r?\n(?=•)/)
+    .map(paragraph => paragraph.trim())
+    .map(paragraph => {
+      const match = paragraph.match(/^•\s*([^:]+):\s*([\s\S]+)$/);
+      return match ? { name: match[1].trim(), description: match[2].trim() } : null;
+    })
+    .filter((row): row is { name: string; description: string } => Boolean(row));
 }
 
 function expandRoll20CharacterFeatures(features: Roll20FeatureLike[]) {
@@ -147,12 +177,7 @@ function expandRoll20CharacterFeatures(features: Roll20FeatureLike[]) {
           (rawName.includes('(') ? rawName.replace(/^[^(]+\(/, '').replace(/\)$/, '') : '')
       ).trim();
       const chosenDesc = String(feature.powerDesc || chosen?.descricao || chosen?.description || '').trim();
-      const originFullDesc = chosenName
-        ? `${cosmoDesc}\n\nPoder obtido: ${chosenName}.`
-        : cosmoDesc;
-
-      pushAbility('Cosmopolita', originFullDesc);
-      pushPower('Cosmopolita', originFullDesc);
+      pushPower('Cosmopolita', cosmoDesc);
       if (chosenName) {
         pushPower(chosenName, chosenDesc || rawDesc);
       }
@@ -183,12 +208,7 @@ function expandRoll20CharacterFeatures(features: Roll20FeatureLike[]) {
           (rawName.includes('(') ? rawName.replace(/^[^(]+\(/, '').replace(/\)$/, '') : '')
       ).trim();
       const chosenDesc = String(feature.powerDesc || chosen?.descricao || chosen?.description || '').trim();
-      const originFullDesc = chosenName
-        ? `${originDesc}\n\nPoder obtido: ${chosenName}.`
-        : originDesc;
-
-      pushAbility(originTitle, originFullDesc);
-      pushPower(originTitle, originFullDesc);
+      pushPower(originTitle, originDesc);
       if (chosenName) {
         pushPower(chosenName, chosenDesc || rawDesc);
       }
@@ -213,11 +233,9 @@ function expandRoll20CharacterFeatures(features: Roll20FeatureLike[]) {
       const chosenDesc = String(feature.powerDesc || chosen?.descricao || chosen?.description || '').trim();
       const extraParts = [
         originDesc,
-        feature.aparencia ? `Aparência física: ${feature.aparencia}` : '',
-        chosenName ? `Poder obtido: ${chosenName}.` : ''
+        feature.aparencia ? `Aparência física: ${feature.aparencia}` : ''
       ].filter(Boolean);
 
-      pushAbility('Criação dos Deuses', extraParts.join('\n\n'));
       pushPower('Criação dos Deuses', extraParts.join('\n\n'));
       if (chosenName) {
         pushPower(chosenName, chosenDesc || rawDesc);
@@ -225,45 +243,66 @@ function expandRoll20CharacterFeatures(features: Roll20FeatureLike[]) {
       continue;
     }
 
-    // 4. Idade (Já Vi Coisas ou outras faixas) e Complicações
-    if (source === 'age' || source === 'complication') {
+    // 4. Idade (Já Vi Coisas ou outras faixas) e Complicações (desmembrados individualmente)
+    if (source === 'age' || source === 'complication' || /^Idade\b/i.test(rawName) || /^Complica[çc][oõ]es\b/i.test(rawName)) {
       const chosen = feature.chosenPower;
       const chosenName = String(chosen?.nome || chosen?.name || '').trim();
       const chosenDesc = String(chosen?.descricao || chosen?.description || '').trim();
-      const cleanHeader = rawName.includes('(') && chosenName
-        ? rawName.replace(/\([^)]+\)$/, '').trim()
-        : rawName;
-      const fullHeaderDesc = chosenName
-        ? `${rawDesc}${rawDesc.includes(chosenName) ? '' : `\n\nPoder obtido: ${chosenName}.`}`
-        : rawDesc;
+      const bulletRows = roll20FeatureBulletRows(rawDesc);
+      const cleanName = (source === 'age' || /^Idade\b/i.test(rawName))
+        ? rawName.replace(/\s*\([^)]*\)\s*$/, '').trim()
+        : rawName
+          .replace(/\s*\([^)]*\)\s*$/, '')
+          .trim();
+      const mainComplicationName = cleanName
+        .replace(/^Complica[çc][oõ]es\s*[\/:]\s*/i, '')
+        .trim();
+      const agePreamble = rawDesc
+        .split(/\r?\n\s*\r?\n/)
+        .map(paragraph => paragraph.trim())
+        .find(paragraph => paragraph && !paragraph.startsWith('•'));
 
-      pushAbility(cleanHeader, fullHeaderDesc);
-      pushPower(cleanHeader, fullHeaderDesc);
-      if (chosenName) {
-        pushPower(chosenName, chosenDesc || rawDesc);
+      if ((source === 'age' || /^Idade\b/i.test(rawName)) && agePreamble) {
+        pushPower(cleanName, agePreamble);
+      }
+      for (const row of bulletRows) {
+        const isChosen = chosenName && toKey(row.name) === toKey(chosenName);
+        const isMainComplication = source === 'complication' && toKey(row.name) === toKey(mainComplicationName);
+        const rowDesc = isChosen ? (chosenDesc || row.description) : row.description;
+        pushPower(isMainComplication ? cleanName : row.name, rowDesc);
+      }
+      if (chosenName && !bulletRows.some(row => toKey(row.name) === toKey(chosenName))) {
+        pushPower(chosenName, chosenDesc);
+      }
+      if (!bulletRows.length) {
+        pushPower(cleanName, rawDesc);
       }
       continue;
     }
 
-    // 5. Origem padrão (ex: Acólito(Cura/Religião/Membro da Igreja))
-    if (source === 'origin' && rawId.startsWith('origem_')) {
-      const originBaseName = String((feature as any).originName || rawName.replace(/\([^)]*\)$/, '')).trim();
-      const benefitNames: string[] = Array.isArray((feature as any).benefitNames) ? (feature as any).benefitNames : [];
-      const fullOriginDesc = benefitNames.length
-        ? `Benefícios escolhidos: ${benefitNames.join(', ')}.\n\n${rawDesc}`
-        : rawDesc;
-      pushAbility(originBaseName || rawName, fullOriginDesc);
+    // 5. Origem padrão, Parceiros ou qualquer habilidade com múltiplos benefícios em tópicos
+    const bulletRows = roll20FeatureBulletRows(rawDesc);
+    if (bulletRows.length > 0) {
+      const originBaseName = String((feature as any).originName || rawName.replace(/\s*\([^)]*\)\s*$/, '')).trim();
+      const preamble = rawDesc
+        .split(/\r?\n\s*\r?\n|\r?\n(?=•)/)
+        .map(p => p.trim())
+        .filter(p => !p.startsWith('•') && !/^Benef[íi]cios escolhidos\s*:/i.test(p))
+        .join('\n\n')
+        .trim();
 
-      const lines = rawDesc.split(/\n\n+/);
-      for (const line of lines) {
-        const match = line.match(/^•\s*([^:]+):\s*([\s\S]+)$/);
-        if (match) {
-          const bName = match[1].trim();
-          const bDesc = match[2].trim();
-          const isSkillOnly = /^Per[íi]cia treinada pela origem\.?$/i.test(bDesc);
-          if (!isSkillOnly && bName && bDesc) {
-            pushPower(bName, bDesc);
-          }
+      if (preamble && originBaseName && !['race', 'origin', 'class'].includes(originBaseName.toLowerCase())) {
+        if (['race', 'class', 'origin'].includes(source)) {
+          pushAbility(originBaseName, preamble);
+        } else {
+          pushPower(originBaseName, preamble);
+        }
+      }
+
+      for (const row of bulletRows) {
+        const isSkillOnly = /^Per[íi]cia treinada pela origem\.?$/i.test(row.description);
+        if (!isSkillOnly && row.name && row.description) {
+          pushPower(row.name, row.description);
         }
       }
       continue;
@@ -299,6 +338,15 @@ function expandRoll20CharacterFeatures(features: Roll20FeatureLike[]) {
     }
 
     // 8. Classificação padrão
+    const cleanRawName = rawName.replace(/\s*\([^)]*\)\s*$/, '').trim();
+    if (['race', 'class', 'origin', 'distinction', 'distinction-mark'].includes(source)) {
+      pushAbility(cleanRawName || rawName, rawDesc);
+      if (source === 'origin' || source === 'distinction' || source === 'distinction-mark') {
+        pushPower(cleanRawName || rawName, rawDesc);
+      }
+    } else {
+      pushPower(cleanRawName || rawName, rawDesc);
+    }
     if (['race', 'class', 'origin', 'distinction', 'distinction-mark'].includes(source)) {
       pushAbility(rawName, rawDesc);
       if (source === 'origin' || source === 'distinction' || source === 'distinction-mark') {
@@ -456,7 +504,7 @@ function roll20EquipmentRecord(
   quantity: unknown,
   spacesPerUnit: unknown,
   description = '',
-  isWornOrEquipped = false
+  isEquipped = false
 ) {
   const qty = Math.max(1, Number(quantity ?? 1) || 1);
   const slotNum = Number(spacesPerUnit ?? 0);
@@ -466,7 +514,7 @@ function roll20EquipmentRecord(
     equipquantity: String(qty),
     equipweight: String(Number.isFinite(slotNum) ? slotNum * qty : 0),
     eqpdescription: description,
-    sobrevivencia_treinada: isWornOrEquipped ? '1' : '0'
+    sobrevivencia_treinada: isEquipped ? '1' : '0'
   };
 }
 
@@ -502,6 +550,7 @@ if (typeof window !== 'undefined') {
   Object.assign(window as any, {
     roll20FeatureRecord,
     expandRoll20CharacterFeatures,
+    roll20FindWornArmor,
     roll20SpellRecord,
     roll20AttackRecord,
     roll20EquipmentRecord,
@@ -512,6 +561,7 @@ if (typeof globalThis !== 'undefined') {
   Object.assign(globalThis as any, {
     roll20FeatureRecord,
     expandRoll20CharacterFeatures,
+    roll20FindWornArmor,
     roll20SpellRecord,
     roll20AttackRecord,
     roll20EquipmentRecord,

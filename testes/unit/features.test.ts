@@ -4,6 +4,9 @@
  */
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { transformSync } from 'esbuild';
 
 import {
   custoMateriaPrima,
@@ -162,6 +165,10 @@ import { FORJA_PAGES } from '../../src/pages/registry.ts';
   const st = defaultState();
   assert.equal(st.identity.raceId, 'humano');
   assert.equal(st.step, 1);
+  assert.equal(st.finances?.levelOneTibars, 0);
+  assert.equal(st.finances?.startingMoneyDiceCount, 4);
+  assert.equal(st.finances?.startingMoneyDieSize, 6);
+  assert.equal(st.finances?.startingMoneyBonus, 0);
 
   const normalized = normalizeState({
     identity: { characterName: 'Valeros', plannedLevel: 5, initialLevel: 2 },
@@ -170,6 +177,12 @@ import { FORJA_PAGES } from '../../src/pages/registry.ts';
   assert.equal(normalized.identity.characterName, 'Valeros');
   assert.equal(normalized.identity.plannedLevel, 5);
   assert.equal(normalized.finances?.startingLevel, 2);
+  assert.equal(normalized.finances?.levelOneTibars, 0);
+  const legacyFinance = normalizeState({
+    identity: { initialLevel: 1, plannedLevel: 1 },
+    finances: { startingFunds: 140 },
+  });
+  assert.equal(legacyFinance.finances?.levelOneTibars, 140);
 
   assert.equal(formatCraftToolName('alquimia'), 'Instrumentos do Alquimista');
   assert.equal(formatCraftToolName('armeiro'), 'Instrumentos do Armeiro');
@@ -194,6 +207,37 @@ import { FORJA_PAGES } from '../../src/pages/registry.ts';
   assert.equal(progStats.pv, 29);
   assert.equal(progStats.pm, 9);
   assert.equal(progStats.defense, 12);
+}
+
+// 4b. Saldo inicial zero deve prevalecer sobre saldos legados publicados.
+{
+  const hero = {
+    identity: { characterName: 'Valeros', initialLevel: 1, plannedLevel: 1 },
+    finances: { startingLevel: 1, levelOneTibars: 0, rewardFunds: 0, spent: 0 },
+    funds: 140,
+  };
+  const storage = new Map([
+    ['forja-heroi-t20-v1', JSON.stringify(hero)],
+    ['forja-saldo-personagem-ativo-v1', JSON.stringify({ funds: 140 })],
+    ['arsenal-arton-character-profiles-v1', JSON.stringify({ profiles: [{ id: 'ficha-ativa', funds: 140 }] })],
+  ]);
+  const window: {
+    addEventListener(): void;
+    ForjaTopBar?: { obterDadosHeroiAtivo(): { funds: number } };
+  } = { addEventListener() {} };
+  const context = {
+    window,
+    document: { readyState: 'loading', addEventListener() {} },
+    localStorage: { getItem: (key: string) => storage.get(key) || null },
+    console,
+  };
+  const topbarSource = readFileSync('src/compartilhado/topbar-unificada.ts', 'utf8');
+  runInNewContext(transformSync(topbarSource, { loader: 'ts', target: 'es2022' }).code, context);
+  assert.equal(window.ForjaTopBar?.obterDadosHeroiAtivo().funds, 0);
+
+  hero.finances.rewardFunds = 50;
+  storage.set('forja-heroi-t20-v1', JSON.stringify(hero));
+  assert.equal(window.ForjaTopBar?.obterDadosHeroiAtivo().funds, 50);
 }
 
 // 5. Empunhadura e Armaduras Especiais (Folhas, Pedra, Chumbo, Engenhoqueiro Goblin, Hussardo)
@@ -446,4 +490,3 @@ import { FORJA_PAGES } from '../../src/pages/registry.ts';
 }
 
 console.log('Suíte TypeScript de Features, Manufatura e Economia da Aventura (features.test.ts): 100% aprovada!');
-

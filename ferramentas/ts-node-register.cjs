@@ -2,6 +2,9 @@ const fs = require('node:fs');
 const Module = require('node:module');
 const esbuild = require('esbuild');
 
+const origExistsSync = fs.existsSync;
+const origReadFileSync = fs.readFileSync;
+
 // Interceptar resolução para arquivos .js / .mjs apontando para .ts se não existirem
 const origResolveFilename = Module._resolveFilename;
 Module._resolveFilename = function(request, parent, isMain, options) {
@@ -26,6 +29,7 @@ require.extensions['.ts'] = function(module, filename) {
   const transformed = esbuild.transformSync(code, {
     loader: 'ts',
     target: 'es2022',
+    charset: 'utf8',
     sourcefile: filename
   });
   module._compile(transformed.code, filename);
@@ -44,7 +48,6 @@ require.extensions['.js'] = function(module, filename) {
 };
 
 // Compatibilidade de leitura de arquivos para testes estáticos legados
-const origReadFileSync = fs.readFileSync;
 fs.readFileSync = function(pathArg, options) {
   if (typeof pathArg === 'string' && (pathArg.endsWith('.js') || pathArg.endsWith('.mjs')) && (pathArg.includes('src') || pathArg.includes('src/'))) {
     if (!origExistsSync(pathArg)) {
@@ -54,6 +57,7 @@ fs.readFileSync = function(pathArg, options) {
         const transformed = esbuild.transformSync(rawTs, {
           loader: 'ts',
           target: 'es2022',
+          charset: 'utf8',
           sourcefile: tsPath
         });
         return transformed.code;
@@ -63,7 +67,6 @@ fs.readFileSync = function(pathArg, options) {
   return origReadFileSync(pathArg, options);
 };
 
-const origExistsSync = fs.existsSync;
 fs.existsSync = function(pathArg) {
   const exists = origExistsSync(pathArg);
   if (!exists && typeof pathArg === 'string' && (pathArg.endsWith('.js') || pathArg.endsWith('.mjs')) && (pathArg.includes('src') || pathArg.includes('src/'))) {

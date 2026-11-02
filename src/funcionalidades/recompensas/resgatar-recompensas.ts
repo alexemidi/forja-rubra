@@ -141,6 +141,18 @@
         const newTotal = (topData.funds || 0) + val;
 
         hero.funds = newTotal;
+        hero.dinheiro = newTotal;
+        hero.inventoryMoney = {
+          tc: 0,
+          ts: newTotal,
+          to: 0,
+          tibares: newTotal
+        };
+        hero.moedas = {
+          tc: 0,
+          ts: newTotal,
+          to: 0
+        };
         salvarHeroi(hero);
 
         try {

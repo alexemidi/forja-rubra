@@ -276,16 +276,15 @@ document.addEventListener('click',async event=>{
           const spaces = isExemptBag
             ? 0
             : (entry.espacos ?? entry.equipslot ?? item?.espacos ?? item?.peso ?? item?.weight ?? entry.peso ?? entry.weight ?? 0);
-          const matchFn = typeof matchEquipmentEntry === 'function' ? matchEquipmentEntry : (() => false);
-          const isWornOrEquipped = Boolean(
-            (eqState.armorId && eqState.armorId !== 'none' && matchFn(entry, idx, eqState.armorId)) ||
-            (eqState.shieldId && eqState.shieldId !== 'none' && matchFn(entry, idx, eqState.shieldId)) ||
-            (eqState.trailerId && eqState.trailerId !== 'none' && matchFn(entry, idx, eqState.trailerId)) ||
-            (eqState.weaponId && eqState.weaponId !== 'none' && matchFn(entry, idx, eqState.weaponId)) ||
-            (eqState.offhandId && eqState.offhandId !== 'none' && matchFn(entry, idx, eqState.offhandId)) ||
-            (Array.isArray(eqState.wornIds) && eqState.wornIds.some((wId: string) => wId && wId !== 'none' && matchFn(entry, idx, wId)))
+          const isEquipped = Boolean(
+            (eqState.weaponId && typeof matchEquipmentEntry === 'function' && matchEquipmentEntry(entry, idx, eqState.weaponId)) ||
+            (eqState.offhandId && typeof matchEquipmentEntry === 'function' && matchEquipmentEntry(entry, idx, eqState.offhandId)) ||
+            (eqState.shieldId && typeof matchEquipmentEntry === 'function' && matchEquipmentEntry(entry, idx, eqState.shieldId)) ||
+            (eqState.armorId && typeof matchEquipmentEntry === 'function' && matchEquipmentEntry(entry, idx, eqState.armorId)) ||
+            (eqState.trailerId && typeof matchEquipmentEntry === 'function' && matchEquipmentEntry(entry, idx, eqState.trailerId)) ||
+            (Array.isArray(eqState.wornIds) && typeof matchEquipmentEntry === 'function' && eqState.wornIds.some((wId: any) => matchEquipmentEntry(entry, idx, wId)))
           );
-          return roll20EquipmentRecord(String(name).trim(), entry.quantity, spaces, isWornOrEquipped);
+          return roll20EquipmentRecord(String(name).trim(), entry.quantity, spaces, '', isEquipped);
         }).filter(entry => entry.equipname);
         const attackRecords = typeof characterAttackRecords === 'function'
           ? characterAttackRecords(inventory, catalogMap)
@@ -379,7 +378,19 @@ document.addEventListener('click',async event=>{
         const defenseAttribute = passiveEffects.defenseAttribute && passiveEffects.defenseAttribute !== 'none' && passiveEffects.defenseAttribute !== 'nenhum'
           ? passiveEffects.defenseAttribute
           : 'des';
-        const armorRecord = typeof equippedArmorRecord === 'function' ? equippedArmorRecord() : null;
+        const equippedArmor = typeof equippedArmorRecord === 'function' ? equippedArmorRecord() : null;
+        const matchFn = typeof matchEquipmentEntry === 'function' ? matchEquipmentEntry : (() => false);
+        const wornArmor = roll20FindWornArmor(inventory.map((entry, index) => {
+          const item = catalogMap.get(entry.itemId) || entry.attachedItem || entry.engenhocaInfo?.attachedItem || entry;
+          const isWorn = Boolean(
+            (eqState.armorId && eqState.armorId !== 'none' && matchFn(entry, index, eqState.armorId)) ||
+            (Array.isArray(eqState.wornIds) && eqState.wornIds.some(
+              (wornId: string) => wornId && wornId !== 'none' && matchFn(entry, index, wornId)
+            ))
+          );
+          return { entry, item, worn: isWorn };
+        }));
+        const armorRecord = equippedArmor || wornArmor;
         const shieldRecord = typeof equippedShieldRecord === 'function' ? equippedShieldRecord() : null;
         const armorStats = armorRecord && typeof armorPassiveStats === 'function'
           ? armorPassiveStats(armorRecord.item, armorRecord.entry)
@@ -552,7 +563,7 @@ document.addEventListener('click',async event=>{
         a.download = (slug(state.identity?.characterName || 'heroi') || 'heroi') + '-roll20-t20.json';
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        toast('Ficha exportada no formato T20 do Roll20.');
+        toast('Ficha exportada no formato T20 do Roll20. Importações seguintes podem substituir campos repetidos; atualizações de nível e macros devem ser feitas no Roll20.');
       } catch (err) {
         console.error(err);
         toast('Erro ao exportar dados para o Roll20.', 'error');
@@ -1247,8 +1258,25 @@ document.addEventListener('click',event=>{
 },true);
 
 // Denominations retain value across purchases, while conversion reduces coin count.
-function characterCoins(){const total=Math.round(remainingFunds()*10),to=Math.min(Math.max(0,Math.floor(financesState().goldCoins||0)),Math.floor(total/1000)),rest=total-to*1000;return{tc:rest%10,ts:Math.floor(rest/10),to}}
+function characterCoins(){const total=Math.round(remainingFunds()*10),to=Math.min(Math.max(0,Math.floor(financesState().goldCoins||0)),Math.floor(total/100)),rest=total-to*100;return{tc:rest%10,ts:Math.floor(rest/10),to}}
 function coinSpaces(){const coins=characterCoins();return Math.floor((coins.tc+coins.ts+coins.to)/500)*0.5}
+if(typeof window!=='undefined'){
+  const syncRewardsAndCoins=()=>{
+    try{
+      const rawStored=localStorage.getItem('forja-heroi-t20-v1');
+      if(rawStored&&typeof state!=='undefined'&&state?.finances){
+        const storedHero=JSON.parse(rawStored);
+        const storedRewards=Number(storedHero?.finances?.rewardFunds||0);
+        if(storedRewards>Number(state.finances.rewardFunds||0)){
+          state.finances.rewardFunds=storedRewards;
+          if(typeof renderStage==='function')renderStage();
+        }
+      }
+    }catch(_){}
+  };
+  window.addEventListener('focus',syncRewardsAndCoins);
+  window.addEventListener('storage',e=>{if(e.key==='forja-heroi-t20-v1'||e.key==='forja-saldo-personagem-ativo-v1')syncRewardsAndCoins();});
+}
 const sheetLoadBeforeCoins=sheetInventoryLoad;
 sheetInventoryLoad=function(){
  const base=sheetLoadBeforeCoins();

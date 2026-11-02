@@ -77,6 +77,14 @@ export interface ProgressionSlot {
 }
 
 export interface CharacterFinances {
+  startingLevel?: number;
+  levelOneTibars?: number;
+  startingMoneyDiceCount?: number;
+  startingMoneyDieSize?: number;
+  startingMoneyBonus?: number;
+  startingFunds?: number;
+  rewardFunds?: number;
+  spent?: number;
   goldCoins?: number;
   brokenSilver?: number;
   [key: string]: unknown;

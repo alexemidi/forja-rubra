@@ -29,7 +29,7 @@ const guildaDataCode = fs.existsSync(path.join(root, 'src/funcionalidades/guilda
   ? (fs.readFileSync(path.join(root, 'src/funcionalidades/guilda/03-00-guilda-dados.js'), 'utf8') + '\n' + fs.readFileSync(path.join(root, 'src/funcionalidades/guilda/03-01-guilda-ui.js'), 'utf8'))
   : fs.readFileSync(path.join(root, 'src/funcionalidades/taverna/03-00-TAVERN_DATA.js'), 'utf8');
 assert(guildaDataCode.includes('Receber Parceiro'), 'Módulo de parceiros deve conter botão Receber Parceiro');
-assert(guildaDataCode.includes("nome: 'Assassino'"), 'Parceiro Assassino deve ter nome apenas Assassino');
+assert(/nome:\s*['"]Assassino['"]/.test(guildaDataCode), 'Parceiro Assassino deve ter nome apenas Assassino');
 
 const tavernaCss = fs.readFileSync(path.join(root, 'src/estilos/taverna/0.css'), 'utf8');
 assert(tavernaCss.includes('.partners-grid-4col .tavern-card'), 'Deve existir estilo dedicado para parceiros na grade de 4 colunas');

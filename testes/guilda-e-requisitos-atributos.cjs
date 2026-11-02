@@ -26,7 +26,7 @@ console.log('3. Validando classes e tooltip da matriz de atributos...');
 const racaAtributos = fs.readFileSync(path.join(root, 'src/funcionalidades/criador/fases/02-raca-atributos.js'), 'utf8');
 assert(racaAtributos.includes("prereq-highlight prereq-unmet"), 'Deve aplicar classe prereq-unmet quando valor não atingir o pré-requisito');
 assert(racaAtributos.includes("prereq-highlight prereq-met"), 'Deve aplicar classe prereq-met quando valor atingir o pré-requisito');
-assert(racaAtributos.includes("(unmet && requirements.length)?attributeTooltip(id,requirements):''") || racaAtributos.includes("unmet ? tooltip : ''"), 'Tooltip deve ser suprimido quando valor mínimo for atingido');
+assert(/tooltip\s*=\s*\(?\s*unmet\s*&&\s*requirements\.length\s*\)?\s*\?\s*attributeTooltip\(id,\s*requirements\)\s*:\s*['"]['"]/.test(racaAtributos), 'Tooltip deve ser suprimido quando valor mínimo for atingido');
 
 const migrationTheme = fs.readFileSync(path.join(root, 'src/estilos/criador/migration-theme.css'), 'utf8');
 assert(migrationTheme.includes('.attribute-matrix-row.prereq-unmet'), 'Migration theme deve estilizar prereq-unmet');

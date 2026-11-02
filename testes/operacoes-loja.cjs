@@ -24,8 +24,13 @@ function remainingFunds(){return 100}function persistNow(){return canSave}functi
 function sendArsenal(type,data){replies.push(data)}function syncInitialItemFooter(){}
 const document={getElementById(){return null}};
 `,ctx);
-const source=fs.readFileSync(path.join(__dirname,'../src/integracoes/criador/loja-itens-iniciais.js'),'utf8');
-vm.runInContext(source.slice(source.indexOf('function acceptArsenalOperation(message){'),source.indexOf("\ndocument.addEventListener('click',async event=>")),ctx);
+const targetFile = fs.existsSync(path.join(__dirname,'../src/integracoes/criador/loja-itens-iniciais.ts'))
+  ? path.join(__dirname,'../src/integracoes/criador/loja-itens-iniciais.ts')
+  : path.join(__dirname,'../src/integracoes/criador/loja-itens-iniciais.js');
+const source=fs.readFileSync(targetFile,'utf8');
+const startIdx = source.indexOf('function acceptArsenalOperation(message){');
+const endIdx = source.indexOf("document.addEventListener('click',async event=>");
+vm.runInContext(source.slice(startIdx, endIdx !== -1 ? endIdx : undefined), ctx);
 const run=s=>vm.runInContext(s,ctx),snapshot=run('JSON.stringify(state)');run('acceptArsenalOperation(message)');
 assert.equal(run('JSON.stringify(state)'),snapshot);assert.equal(run('replies.at(-1).ok'),false);
 run('canSave=true;acceptArsenalOperation(message);acceptArsenalOperation(message)');

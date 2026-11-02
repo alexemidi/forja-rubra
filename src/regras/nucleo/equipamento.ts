@@ -1,5 +1,55 @@
 // Transições de equipamento. O adaptador fornece os fatos calculados da ficha.
 const RegrasEquipamento=Object.freeze({
+  selecionarArmamentoInicial(armas,escudos,estilos={}){
+    const ordenar=(items)=>items
+      .map((item,index)=>({item,index}))
+      .sort((a,b)=>(Number(b.item.rank)||0)-(Number(a.item.rank)||0)||a.index-b.index)
+      .map(({item})=>item);
+    const armaDeUmaMao=arma=>arma.isMelee&&arma.grip!=='duas_maos';
+    const armaDeDuasMaos=arma=>arma.isMelee&&(arma.grip==='duas_maos'||arma.grip==='adaptavel');
+    const melhor=(filtro)=>ordenar(Array.isArray(armas)?armas:[]).find(filtro)||null;
+    const escudo=ordenar(Array.isArray(escudos)?escudos:[])[0]||null;
+    const resultado=(principal,secundaria=null,escudoEquipado=null)=>({
+      weaponId:principal?.id||'none',
+      offhandId:secundaria?.id||'none',
+      shieldId:escudoEquipado?.id||'none'
+    });
+
+    if(estilos.umaArma){
+      return resultado(melhor(arma=>armaDeUmaMao(arma)&&(!estilos.exigeEspada||arma.isSword)));
+    }
+    if(estilos.duasMaos){
+      return resultado(melhor(arma=>armaDeDuasMaos(arma)));
+    }
+    if(estilos.armaEEscudo){
+      return resultado(melhor(arma=>armaDeUmaMao(arma)&&(!estilos.exigeEspada||arma.isSword)),null,escudo);
+    }
+    if(estilos.duasArmas){
+      const principal=melhor(arma=>armaDeUmaMao(arma));
+      const secundaria=principal
+        ?melhor(arma=>arma.id!==principal.id&&arma.isMelee&&(
+          estilos.armaSecundariaGrande
+            ?arma.grip!=='duas_maos'
+            :arma.grip==='leve'
+        ))
+        :null;
+      return resultado(principal,secundaria);
+    }
+    return null;
+  },
+  penalidadeAtaqueDuasArmasAplica(entry,index,equipment,matchEquipmentEntry){
+    if(!entry||!equipment?.dualAttack||typeof matchEquipmentEntry!=='function')return false;
+    const isNatural = Boolean(
+      entry.isNatural ||
+      entry.id === 'ataque_desarmado' ||
+      entry.itemId === 'ataque_desarmado' ||
+      ['chifres', 'mordida', 'garras', 'cauda', 'chifres_satiro', 'chifres_bufalo', 'mordida_tabrachi', 'mordida_gnoll', 'mordida_crocodilo', 'mordida_lobo', 'ferrao', 'cascos', 'presas'].includes(entry.itemId || entry.id || '')
+    );
+    if (isNatural) return false;
+    return [equipment.weaponId,equipment.offhandId].some(id=>
+      Boolean(id&&id!=='none'&&matchEquipmentEntry(entry,index,id))
+    );
+  },
   aplicar(original,action,id,context={}){
     const eq={...original},limit=context.limit,count=context.count;
     const reject=message=>({alterado:false,equipment:original,message});

@@ -53,6 +53,35 @@ export function moedas(
   };
 }
 
+export function rolarDinheiroInicial(
+  quantidadeDados: number,
+  ladosDado: number,
+  bonus = 0,
+  random: () => number = Math.random
+): number {
+  const quantidade = Number(quantidadeDados);
+  const lados = Number(ladosDado);
+  const adicional = Number(bonus);
+  if (!Number.isSafeInteger(quantidade) || quantidade < 0 || quantidade > 1000) {
+    throw new RangeError('A quantidade de dados deve ser um inteiro entre 0 e 1000.');
+  }
+  if (!Number.isSafeInteger(lados) || lados < 2 || lados > 1000) {
+    throw new RangeError('O dado deve ter entre 2 e 1000 lados.');
+  }
+  if (!Number.isFinite(adicional) || typeof random !== 'function') {
+    throw new RangeError('O bônus ou a fonte de aleatoriedade é inválido.');
+  }
+  let total = adicional;
+  for (let i = 0; i < quantidade; i++) {
+    const resultado = Number(random());
+    if (!Number.isFinite(resultado) || resultado < 0 || resultado >= 1) {
+      throw new RangeError('A fonte de aleatoriedade deve retornar um valor entre 0 e 1.');
+    }
+    total += Math.floor(resultado * lados) + 1;
+  }
+  return Math.max(0, Math.round(total * 100) / 100);
+}
+
 export function espacosMoedas({ tc, ts, to }: Partial<CoinsBreakdown>): number {
   const total = (Number(tc) || 0) + (Number(ts) || 0) + (Number(to) || 0);
   return Math.floor(total / 1000);
@@ -87,6 +116,7 @@ export function calcularCustoFabricacao(
 export const RegrasPersonagem = Object.freeze({
   estatisticas,
   moedas,
+  rolarDinheiroInicial,
   espacosMoedas,
   calcularPrecoComModificador,
   calcularCustoFabricacao,

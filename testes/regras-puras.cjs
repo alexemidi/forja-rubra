@@ -1,11 +1,17 @@
 const assert=require('node:assert/strict');
-const regras=require('../src/regras/nucleo/personagem.js');
+const regras=require('../src/lib/t20/economy.ts');
 const base=Object.freeze({pv:20,pm:8}),effects=Object.freeze({pvPerLevel:2,pvFlat:1,pmPerLevel:1,pmFlat:3,defenseAttribute:'des',defenseBonus:6});
 assert.deepEqual(regras.estatisticas(base,effects,{des:1},4),{pv:29,pm:15,defense:17});
 assert.equal(regras.estatisticas(base,effects,{des:1},20).defense+4,21);
 assert.deepEqual(regras.moedas(10,{}).moedas,{tc:0,ts:10,to:0});
+assert.deepEqual(regras.moedas(10,{goldCoins:1}).moedas,{tc:0,ts:0,to:1});
 assert.deepEqual(regras.moedas(10,{brokenSilver:1}).moedas,{tc:10,ts:9,to:0});
 assert.deepEqual(regras.moedas(100,{goldCoins:10}).moedas,{tc:0,ts:0,to:10});
+assert.equal(regras.rolarDinheiroInicial(4,6,10,()=>0.5),26);
+assert.equal(regras.RegrasPersonagem.rolarDinheiroInicial(1,6,0,()=>0),1);
+assert.equal(regras.rolarDinheiroInicial(0,6,12.5,()=>0),12.5);
+assert.throws(()=>regras.rolarDinheiroInicial(-1,6),RangeError);
+assert.throws(()=>regras.rolarDinheiroInicial(4,1),RangeError);
 assert.equal(regras.espacosMoedas({tc:499,ts:0,to:0}),0);
 assert.equal(regras.espacosMoedas({tc:999,ts:0,to:0}),0);
 assert.equal(regras.espacosMoedas({tc:1000,ts:0,to:0}),1);
@@ -145,5 +151,3 @@ openRaceCtx.state.identity.openRaceAllocations = { car: 2, int: 1, for: -1 };
 assert.deepEqual({...raceBonuses()}, { for: -1, des: 0, con: 0, int: 1, sab: 0, car: 2 });
 
 console.log('Variante Raças Abertas (Heróis de Arton): elegibilidade, modificadores fixos e distribuição aprovados.');
-
-

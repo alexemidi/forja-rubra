@@ -78,9 +78,33 @@ const isRewardEarly = Boolean(urlParamsEarly && (
 
 function obterFundosIniciaisHeroi() {
   try {
-    if (typeof localStorage === 'undefined') return 1000;
+    if (typeof localStorage === 'undefined') return 0;
     const STARTING_FUNDS_TABLE: Record<number, number> = { 2: 300, 3: 600, 4: 1000, 5: 2000, 6: 3000, 7: 5000, 8: 7000, 9: 10000, 10: 13000, 11: 19000, 12: 27000, 13: 36000, 14: 49000, 15: 66000, 16: 88000, 17: 110000, 18: 150000, 19: 200000, 20: 260000 };
     
+    const rawHero = localStorage.getItem('forja-heroi-t20-v1');
+    const hero = rawHero ? JSON.parse(rawHero) : null;
+    if (hero?.finances && (
+      hero.finances.levelOneTibars != null ||
+      hero.finances.startingFunds != null ||
+      hero.finances.rewardFunds != null
+    )) {
+      const lvl = Math.max(
+        1,
+        (Array.isArray(hero.progression) ? hero.progression.length : 0) + 1,
+        Number(hero.identity?.plannedLevel) || 1,
+        Number(hero.identity?.initialLevel) || 1,
+        Number(hero.finances.startingLevel) || 1
+      );
+      const starting = lvl === 1
+        ? (hero.finances.levelOneTibars != null
+          ? Math.max(0, Number(hero.finances.levelOneTibars) || 0)
+          : Math.max(0, Number(hero.finances.startingFunds) || 0))
+        : (STARTING_FUNDS_TABLE[lvl] || Number(hero.finances.startingFunds || 0));
+      const rewards = Number(hero.finances.rewardFunds || 0);
+      const spent = Number(hero.finances.spent || 0);
+      return Math.max(0, starting + rewards - spent);
+    }
+
     // 1. Saldo publicado da ficha ativa
     let published = null;
     try { published = JSON.parse(localStorage.getItem('forja-saldo-personagem-ativo-v1') || 'null'); } catch(e) {}
@@ -88,9 +112,7 @@ function obterFundosIniciaisHeroi() {
       return Number(published.funds);
     }
 
-    const rawHero = localStorage.getItem('forja-heroi-t20-v1');
-    if (rawHero) {
-      const hero = JSON.parse(rawHero);
+    if (hero) {
 
       if (hero?.funds != null && Number(hero.funds) > 0) return Number(hero.funds);
       if (hero?.dinheiro != null && Number(hero.dinheiro) > 0) return Number(hero.dinheiro);
@@ -118,19 +140,6 @@ function obterFundosIniciaisHeroi() {
         Number(hero.finances?.startingLevel) || 1
       );
 
-      if (hero?.finances) {
-        const starting = lvl === 1
-          ? (Number(hero.finances.levelOneTibars) || (STARTING_FUNDS_TABLE[lvl] || Number(hero.finances.startingFunds || 0) || 140))
-          : (STARTING_FUNDS_TABLE[lvl] || Number(hero.finances.startingFunds || 0) || 300);
-        const rewards = Number(hero.finances.rewardFunds || 0);
-        const spent = Number(hero.finances.spent || 0);
-        const ledgerBalance = Math.max(0, starting + rewards - spent);
-        if (ledgerBalance > 0) return ledgerBalance;
-        if (STARTING_FUNDS_TABLE[lvl] && STARTING_FUNDS_TABLE[lvl] > spent) {
-          return STARTING_FUNDS_TABLE[lvl] - spent;
-        }
-      }
-
       if (lvl >= 2 && STARTING_FUNDS_TABLE[lvl]) {
         return STARTING_FUNDS_TABLE[lvl];
       }
@@ -147,7 +156,7 @@ function obterFundosIniciaisHeroi() {
     const rawWallet = localStorage.getItem('forja-taverna-wallet-v1');
     if (rawWallet && Number(rawWallet) > 0) return Number(rawWallet);
   } catch (e) {}
-  return 1000;
+  return 0;
 }
 
 function obterCraftingCapabilitiesHeroi() {
@@ -423,4 +432,3 @@ if (typeof document !== 'undefined') {
     renderStandaloneWorkshopChrome();
   }
 }
-

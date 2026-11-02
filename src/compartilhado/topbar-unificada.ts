@@ -18,7 +18,7 @@
   }
 
   const STARTING_FUNDS_TABLE = {
-    1: 140, 2: 300, 3: 600, 4: 1000, 5: 2000, 6: 3000, 7: 5000, 8: 7000, 9: 10000,
+    2: 300, 3: 600, 4: 1000, 5: 2000, 6: 3000, 7: 5000, 8: 7000, 9: 10000,
     10: 13000, 11: 19000, 12: 27000, 13: 36000, 14: 49000, 15: 66000, 16: 88000,
     17: 110000, 18: 150000, 19: 200000, 20: 260000
   };
@@ -38,21 +38,44 @@
 
     // 1. Resolução do Saldo Real
     let funds = 0;
-    try {
-      const published = JSON.parse(localStorage.getItem('forja-saldo-personagem-ativo-v1') || 'null');
-      if (published && Number.isFinite(Number(published.funds)) && Number(published.funds) > 0) {
-        funds = Number(published.funds);
-      }
-    } catch (e) {}
-
-    if (funds <= 0 && typeof window.remainingFunds === 'function') {
+    let hasLiveBalance = false;
+    if (typeof window.remainingFunds === 'function') {
       try {
         const rf = window.remainingFunds();
-        if (Number.isFinite(Number(rf)) && Number(rf) > 0) funds = Number(rf);
+        if (Number.isFinite(Number(rf)) && Number(rf) >= 0) {
+          funds = Number(rf);
+          hasLiveBalance = true;
+        }
       } catch (e) {}
     }
 
-    if (funds <= 0 && hero) {
+    const hasFinanceLedger = Boolean(!hasLiveBalance && hero?.finances && (
+      hero.finances.levelOneTibars != null ||
+      hero.finances.startingFunds != null ||
+      hero.finances.rewardFunds != null
+    ));
+    if (hasFinanceLedger) {
+      const finLevel = Math.max(Number(hero.finances.startingLevel) || 1, level);
+      const starting = finLevel === 1
+        ? (hero.finances.levelOneTibars != null
+          ? Math.max(0, Number(hero.finances.levelOneTibars) || 0)
+          : Math.max(0, Number(hero.finances.startingFunds) || 0))
+        : (STARTING_FUNDS_TABLE[finLevel] || STARTING_FUNDS_TABLE[level] || Number(hero.finances.startingFunds || 0));
+      const rewards = Number(hero.finances.rewardFunds || 0);
+      const spent = Number(hero.finances.spent || 0);
+      funds = Math.max(0, starting + rewards - spent);
+    }
+
+    if (!hasLiveBalance && !hasFinanceLedger) {
+      try {
+        const published = JSON.parse(localStorage.getItem('forja-saldo-personagem-ativo-v1') || 'null');
+        if (published && Number.isFinite(Number(published.funds)) && Number(published.funds) > 0) {
+          funds = Number(published.funds);
+        }
+      } catch (e) {}
+    }
+
+    if (!hasLiveBalance && !hasFinanceLedger && funds <= 0 && hero) {
       if (hero.funds != null && Number(hero.funds) > 0) funds = Number(hero.funds);
       else if (hero.dinheiro != null && Number(hero.dinheiro) > 0) funds = Number(hero.dinheiro);
       else if (hero.inventoryMoney) {
@@ -70,19 +93,7 @@
       }
     }
 
-    if (funds <= 0 && hero?.finances) {
-      const finLevel = Math.max(Number(hero.finances.startingLevel) || 1, level);
-      const starting = finLevel === 1
-        ? (Number(hero.finances.levelOneTibars) || (STARTING_FUNDS_TABLE[level] || Number(hero.finances.startingFunds || 0)))
-        : (STARTING_FUNDS_TABLE[finLevel] || STARTING_FUNDS_TABLE[level] || Number(hero.finances.startingFunds || 0));
-      const rewards = Number(hero.finances.rewardFunds || 0);
-      const spent = Number(hero.finances.spent || 0);
-      const ledger = Math.max(0, starting + rewards - spent);
-      if (ledger > 0) funds = ledger;
-      else if (starting > 0 && spent === 0) funds = starting;
-    }
-
-    if (funds <= 0) {
+    if (!hasLiveBalance && !hasFinanceLedger && funds <= 0) {
       try {
         const rawProfiles = localStorage.getItem('arsenal-arton-character-profiles-v1');
         if (rawProfiles) {
@@ -94,7 +105,7 @@
       } catch (e) {}
     }
 
-    if (funds <= 0 && level > 1) {
+    if (!hasLiveBalance && !hasFinanceLedger && funds <= 0 && level > 1) {
       funds = STARTING_FUNDS_TABLE[level] || 0;
     }
 

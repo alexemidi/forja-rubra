@@ -10,7 +10,7 @@ assert(renderizacaoCode.includes('getVitalLayerMetrics'), 'getVitalLayerMetrics 
 assert(renderizacaoCode.includes('vital-pill-fill-under'), 'vital-pill-fill-under deve existir para renderizar camada inferior de chefe');
 
 // Simular getVitalLayerMetrics
-const getVitalLayerMetricsMatch = renderizacaoCode.match(/function getVitalLayerMetrics\(val, maxCap\)\{[\s\S]*?return \{currentTier,underTier,topRatio,showUnder\};?\s*\}/);
+const getVitalLayerMetricsMatch = renderizacaoCode.match(/function getVitalLayerMetrics\(val,\s*maxCap\)\s*\{[\s\S]*?return\s*\{\s*currentTier,\s*underTier,\s*topRatio,\s*showUnder\s*\};?\s*\}/);
 assert(getVitalLayerMetricsMatch, 'getVitalLayerMetricsMatch deve ser encontrado');
 const getVitalLayerMetrics = new Function('val', 'maxCap', getVitalLayerMetricsMatch[0] + '\nreturn getVitalLayerMetrics(val, maxCap);');
 
@@ -59,7 +59,7 @@ assert.strictEqual(layer250.showUnder, true);
 assert.strictEqual(layer250.topRatio, 0.5); // 50 de 100 no tier 3
 
 // Teste de dimensionamento base 20 crescendo até 100
-const calculateVitalBarMetricsMatch = renderizacaoCode.match(/function calculateVitalBarMetrics\(val\)\{[\s\S]*?return \{units,widthPx,tier\};?\s*\}/);
+const calculateVitalBarMetricsMatch = renderizacaoCode.match(/function calculateVitalBarMetrics\(val\)\s*\{[\s\S]*?return\s*\{\s*units,\s*widthPx,\s*tier\s*\};?\s*\}/);
 assert(calculateVitalBarMetricsMatch, 'calculateVitalBarMetrics deve existir');
 const calculateVitalBarMetrics = new Function('val', calculateVitalBarMetricsMatch[0] + '\nreturn calculateVitalBarMetrics(val);');
 assert.strictEqual(calculateVitalBarMetrics(20).widthPx, 140, '20 PV deve ser tamanho base 140px');
@@ -89,20 +89,20 @@ console.log('✔ Item 5: Peças sobressalentes cadastrado (0,5 espaço, T$ 100, 
 const oficinaCode = fs.readFileSync(path.join(__dirname, '../src/funcionalidades/criador/ficha/oficina-oficios.js'), 'utf8');
 assert(oficinaCode.includes('pecas_sobressalentes'), 'oficina-oficios.js deve verificar pecas_sobressalentes');
 assert(oficinaCode.includes('Math.max(0, custoFinalTeste - 100)'), 'Deve reduzir custo da engenhoca em até T$ 100');
-assert(oficinaCode.includes("consumeItemFromBackpack('pecas_sobressalentes')"), 'Deve consumir pecas_sobressalentes ao forjar com sucesso');
+assert(/consumeItemFromBackpack\(['"]pecas_sobressalentes['"]\)/.test(oficinaCode), 'Deve consumir pecas_sobressalentes ao forjar com sucesso');
 console.log('✔ Item 5: Desconto de T$ 100 e consumo de Peças Sobressalentes na fabricação de engenhocas validado!');
 
 // 5. Validar passivas de Explorador de Ruínas e Estudante da Academia
 const passivasCode = fs.readFileSync(path.join(__dirname, '../src/compartilhado/criador/navegacao-validacao.js'), 'utf8');
 assert(passivasCode.includes('isExploradorRuinas'), 'passiveCharacterEffects deve tratar isExploradorRuinas');
-assert(passivasCode.includes("addSkill('ladinagem', 2)"), 'Explorador de Ruínas deve conceder +2 em Ladinagem');
-assert(passivasCode.includes("addSkill('percepcao', 2)"), 'Explorador de Ruínas deve conceder +2 em Percepção');
-assert(passivasCode.includes("addSkill('reflexos', 2)"), 'Explorador de Ruínas deve conceder +2 em Reflexos');
+assert(/addSkill\(['"]ladinagem['"],\s*2\)/.test(passivasCode), 'Explorador de Ruínas deve conceder +2 em Ladinagem');
+assert(/addSkill\(['"]percepcao['"],\s*2\)/.test(passivasCode), 'Explorador de Ruínas deve conceder +2 em Percepção');
+assert(/addSkill\(['"]reflexos['"],\s*2\)/.test(passivasCode), 'Explorador de Ruínas deve conceder +2 em Reflexos');
 assert(passivasCode.includes('result.movementBonus += 3'), 'Explorador de Ruínas deve conceder +3m de deslocamento');
 
 assert(passivasCode.includes('isEstudanteAcademia'), 'passiveCharacterEffects deve tratar isEstudanteAcademia');
-assert(passivasCode.includes("addSkill('misticismo', 2)"), 'Estudante da Academia deve dar +2 em Misticismo se já treinado');
-assert(passivasCode.includes("addSkill('misticismo', -tb)"), 'Estudante da Academia deve anular bônus de treino se não treinado por outra fonte');
+assert(/addSkill\(['"]misticismo['"],\s*2\)/.test(passivasCode), 'Estudante da Academia deve dar +2 em Misticismo se já treinado');
+assert(/addSkill\(['"]misticismo['"],\s*-tb\)/.test(passivasCode), 'Estudante da Academia deve anular bônus de treino se não treinado por outra fonte');
 console.log('✔ Itens 7 e 8: Passivas de Explorador de Ruínas e Misticismo especial de Estudante da Academia validados!');
 
 // 6. Validar magia de Estudante da Academia e Duplo Feérico em spellPlan

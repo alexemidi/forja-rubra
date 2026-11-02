@@ -20,6 +20,11 @@ type Roll20Helpers = {
     abilities: Array<Record<string, string>>;
     powers: Array<Record<string, string>>;
   };
+  roll20FindWornArmor<T extends {
+    entry: { tipo?: string; armadura?: unknown };
+    item: { tipo?: string; armadura?: unknown };
+    worn: boolean;
+  }>(candidates: T[]): T | null;
   roll20SpellRecord(spell: { name: string; type: string; circle: number; school: string }, html: string): Record<string, string>;
   roll20AttackRecord(input: {
     name: string;
@@ -53,7 +58,7 @@ const helperCode = transformSync(helperSource, { loader: 'ts', target: 'es2022' 
 const dom = new JSDOM('');
 const context = vm.createContext({ DOMParser: dom.window.DOMParser });
 const helpers = vm.runInContext(
-  `${helperCode}\n({ roll20FeatureRecord, expandRoll20CharacterFeatures, roll20SpellRecord, roll20AttackRecord, roll20EquipmentRecord, roll20DefenseFields })`,
+  `${helperCode}\n({ roll20FeatureRecord, expandRoll20CharacterFeatures, roll20FindWornArmor, roll20SpellRecord, roll20AttackRecord, roll20EquipmentRecord, roll20DefenseFields })`,
   context
 ) as Roll20Helpers;
 
@@ -76,9 +81,45 @@ const featureRecords = helpers.expandRoll20CharacterFeatures([
     powerDesc: 'Poder escolhido.'
   }
 ]);
-assert.equal(featureRecords.abilities[0]?.nameability, 'Cosmopolita');
-assert.equal(featureRecords.powers.find(record => record.namepower === 'Cosmopolita')?.powerdescription.includes('Magia Ilimitada'), true);
+assert.equal(featureRecords.abilities.length, 0);
+assert.equal(featureRecords.powers.find(record => record.namepower === 'Cosmopolita')?.powerdescription, 'Descrição da origem.');
 assert.equal(featureRecords.powers.find(record => record.namepower === 'Magia Ilimitada')?.powerdescription, 'Poder escolhido.');
+
+const specialPowerRecords = helpers.expandRoll20CharacterFeatures([
+  {
+    id: 'idade_ja_vi_coisas',
+    nome: 'Idade/Já Vi Coisas (Saque Rápido)',
+    descricao: 'Benefício da idade.\n\n• Rabugento: Complicação de idade.\n\n• Saque Rápido: Poder escolhido.',
+    source: 'age',
+    chosenPower: { nome: 'Saque Rápido', descricao: 'Poder de idade.' }
+  },
+  {
+    id: 'cabeca_quente',
+    nome: 'Complicações/Cabeça Quente (Magia Ilimitada)',
+    descricao: '• Cabeça Quente: Complicação escolhida.\n\n• Magia Ilimitada: Poder escolhido.',
+    source: 'complication',
+    chosenPower: { nome: 'Magia Ilimitada', descricao: 'Poder de complicação.' }
+  },
+  {
+    id: 'cosmopolita:estilo_arma_escudo',
+    nome: 'Cosmopolita(Estilo de Arma e Escudo)',
+    origemRegional: 'Cosmopolita',
+    originDesc: 'Benefício de Cosmopolita.',
+    chosenPower: { nome: 'Estilo de Arma e Escudo', descricao: 'Poder de Cosmopolita.' }
+  },
+  { id: 'saque_rapido', nome: 'Saque Rápido', descricao: 'Poder de idade.', source: 'general-power' },
+  { id: 'magia_ilimitada', nome: 'Magia Ilimitada', descricao: 'Poder de complicação.', source: 'general-power' },
+  { id: 'estilo_arma_escudo', nome: 'Estilo de Arma e Escudo', descricao: 'Poder de Cosmopolita.', source: 'general-power' }
+]);
+assert.equal(specialPowerRecords.abilities.length, 0);
+for (const name of ['Idade/Já Vi Coisas', 'Complicações/Cabeça Quente', 'Cosmopolita', 'Saque Rápido', 'Magia Ilimitada', 'Estilo de Arma e Escudo']) {
+  assert.equal(specialPowerRecords.powers.filter(record => record.namepower === name).length, 1, `${name} deve aparecer uma vez nos poderes`);
+}
+assert.equal(specialPowerRecords.powers.find(record => record.namepower === 'Idade/Já Vi Coisas')?.powerdescription, 'Benefício da idade.');
+assert.equal(specialPowerRecords.powers.find(record => record.namepower === 'Rabugento')?.powerdescription, 'Complicação de idade.');
+assert.equal(specialPowerRecords.powers.find(record => record.namepower === 'Complicações/Cabeça Quente')?.powerdescription, 'Complicação escolhida.');
+assert.equal(specialPowerRecords.powers.find(record => record.namepower === 'Saque Rápido')?.powerdescription, 'Poder de idade.');
+assert.equal(specialPowerRecords.powers.find(record => record.namepower === 'Magia Ilimitada')?.powerdescription, 'Poder de complicação.');
 
 const cards = JSON.parse(fs.readFileSync(path.join(root, 'dados/magias-cards.json'), 'utf8'));
 const spell = helpers.roll20SpellRecord(
@@ -122,6 +163,13 @@ assert.equal(equipment.equipslot, '2');
 assert.equal(equipment.equipweight, '2');
 assert.equal(equipment.eqpdescription, 'Armadura pesada.');
 assert.equal(equipment.sobrevivencia_treinada, '0');
+
+const wornArmor = helpers.roll20FindWornArmor([
+  { entry: { tipo: 'arma' }, item: { tipo: 'arma' }, worn: true },
+  { entry: { tipo: 'armadura' }, item: { tipo: 'armadura', armadura: { defesa: 5 } }, worn: true },
+  { entry: { tipo: 'armadura' }, item: { tipo: 'armadura', armadura: { defesa: 4 } }, worn: false }
+]);
+assert.equal(wornArmor?.item.armadura?.defesa, 5);
 
 const defense = helpers.roll20DefenseFields({
   defenseAttribute: 'des',

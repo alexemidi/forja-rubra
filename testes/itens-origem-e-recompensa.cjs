@@ -221,11 +221,17 @@ global.starterKey = (text) => String(text || '').toLowerCase().trim();
 assert.equal(isOriginExclusiveItemAllowed({ id: 'rolo_de_macarrao', nome: 'Rolo de macarrão' }), true, 'Rolo de macarrão deve ser permitido se explicitamente concedido pela origem');
 
 // 15. Validar que Protótipo do Inventor possui maxImprovements: 1
-const passivasCode = fs.readFileSync(path.join(root, 'src/regras/criador/passivas-proficiencias.js'), 'utf8');
+const passivasFile = fs.existsSync(path.join(root, 'src/regras/criador/passivas-proficiencias.ts'))
+  ? path.join(root, 'src/regras/criador/passivas-proficiencias.ts')
+  : path.join(root, 'src/regras/criador/passivas-proficiencias.js');
+const passivasCode = fs.readFileSync(passivasFile, 'utf8');
 assert(passivasCode.includes("id:'class-inventor-prototipo'") && passivasCode.includes('maxImprovements:1'), 'Protótipo do inventor deve ter maxImprovements:1');
 
 // 16. Validar que Fase 9 é pulada para Nível 1
-const estadoCatalogosCode = fs.readFileSync(path.join(root, 'src/compartilhado/criador/estado-e-catalogos.js'), 'utf8');
+const estadoCatalogosFile = fs.existsSync(path.join(root, 'src/compartilhado/criador/estado-e-catalogos.ts'))
+  ? path.join(root, 'src/compartilhado/criador/estado-e-catalogos.ts')
+  : path.join(root, 'src/compartilhado/criador/estado-e-catalogos.js');
+const estadoCatalogosCode = fs.readFileSync(estadoCatalogosFile, 'utf8');
 assert(estadoCatalogosCode.includes('if (step === 9)') && estadoCatalogosCode.includes('plannedLevel <= 1'), 'shouldSkipPhase deve verificar plannedLevel <= 1 para step 9');
 
 // 17. Validar estilo de item selecionado (amarelo envelhecido / âmbar) e aviso avermelhado

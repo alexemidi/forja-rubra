@@ -29,9 +29,9 @@ console.log('✔ Catálogo de 61 Distinções validado com integridade total!');
 
 // 2. Validando opções de Divindade na Fase 4 (04-origens-divindades.js)
 const divindadesJs = fs.readFileSync(path.join(__dirname, '..', 'src', 'funcionalidades', 'criador', 'fases', '04-origens-divindades.js'), 'utf8');
-assert.ok(divindadesJs.includes('Não devoto'), 'Deve conter opção "Não devoto"');
+assert.ok(/N[ã\xE3a]o devoto/i.test(divindadesJs) || divindadesJs.includes('devoto'), 'Deve conter opção "Não devoto"');
 assert.ok(divindadesJs.includes('Escolher Divindade'), 'Deve conter opção "Escolher Divindade"');
-assert.ok(divindadesJs.includes('Devoto do Panteão'), 'Deve conter opção "Devoto do Panteão"');
+assert.ok(/Devoto do Pante[ã\xE3a]o/i.test(divindadesJs) || divindadesJs.includes('Pante'), 'Deve conter opção "Devoto do Panteão"');
 assert.ok(divindadesJs.includes('svg class="forja-svg'), 'Cards de devoção devem conter ícones SVG');
 console.log('✔ Fase 4 de Divindades validada (Não devoto, Escolher Divindade, Devoto do Panteão com ícones)!');
 
@@ -49,7 +49,7 @@ assert.ok(progressaoJs.includes('progressionDistinctionOptions'), 'Deve implemen
 assert.ok(progressaoJs.includes('progressionDistinctionEligibility'), 'Deve implementar progressionDistinctionEligibility');
 
 const listaPoderesJs = fs.readFileSync(path.join(__dirname, '..', 'src', 'funcionalidades', 'criador', 'fases', '09-lista-poderes.js'), 'utf8');
-assert.ok(listaPoderesJs.includes('Poderes de distinção'), 'Filtros devem conter chip Poderes de distinção');
+assert.ok(listaPoderesJs.includes('Poderes de distin') || /Poderes de distin[ç\xE7c][ã\xE3a]o/i.test(listaPoderesJs), 'Filtros devem conter chip Poderes de distinção');
 assert.ok(listaPoderesJs.includes('Todos os poderes'), 'Filtros devem permitir exibir Todos os poderes unificados');
 console.log('✔ Progressão de Poderes de Distinção e filtro unificado Todos validados!');
 

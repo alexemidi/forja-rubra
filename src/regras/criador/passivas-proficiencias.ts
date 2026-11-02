@@ -125,7 +125,21 @@ function weaponPassiveStats(item,entry){
   }
 
   if(isCaC&&characterHasFeature('estilo_de_uma_arma')&&singleWeaponStyleActive(entry))attack+=2;
-  if(equipmentState().dualAttack&&characterHasFeature('estilo_de_duas_armas')&&!characterHasFeature('ambidestria'))attack-=2;
+  const attackEquipment=typeof equipmentState==='function'?equipmentState():{};
+  const attackInventory=typeof characterInventory==='function'?characterInventory():[];
+  const attackEntryIndex=entry?attackInventory.indexOf(entry):-1;
+  const isNaturalWeapon = Boolean(
+    item?.isNatural ||
+    entry?.isNatural ||
+    item?.id === 'ataque_desarmado' ||
+    entry?.itemId === 'ataque_desarmado' ||
+    entry?.id === 'ataque_desarmado' ||
+    ['chifres', 'mordida', 'garras', 'cauda', 'chifres_satiro', 'chifres_bufalo', 'mordida_tabrachi', 'mordida_gnoll', 'mordida_crocodilo', 'mordida_lobo', 'ferrao', 'cascos', 'presas'].includes(item?.id || entry?.itemId || entry?.id || '')
+  );
+  const dualAttackPenaltyApplies=!isNaturalWeapon && typeof RegrasEquipamento!=='undefined'&&typeof RegrasEquipamento.penalidadeAtaqueDuasArmasAplica==='function'
+    ?RegrasEquipamento.penalidadeAtaqueDuasArmasAplica(entry,attackEntryIndex,attackEquipment,typeof matchEquipmentEntry==='function'?matchEquipmentEntry:null)
+    :false;
+  if(dualAttackPenaltyApplies&&characterHasFeature('estilo_de_duas_armas')&&!characterHasFeature('ambidestria'))attack-=2;
   if(props.includes('alongada')&&characterHasFeature('estilo_de_arma_longa'))attack+=2;
   if(isThrow&&characterHasFeature('estilo_de_arremesso')&&characterHasFeature('saque_rapido'))attack+=2;
 
@@ -531,10 +545,29 @@ function arsenalState(){
 }
 function financesState(){
   const level=validCharacterLevel(state.identity.initialLevel);
-  if(!state.finances||typeof state.finances!=='object')state.finances={startingLevel:level,levelOneTibars:0,spent:0,rewardFunds:0};
+  if(!state.finances||typeof state.finances!=='object')state.finances={startingLevel:level,levelOneTibars:0,startingMoneyDiceCount:4,startingMoneyDieSize:6,startingMoneyBonus:0,spent:0,rewardFunds:0};
   const value=state.finances;value.startingLevel=level;
+  if(typeof localStorage!=='undefined'){
+    try{
+      const rawStored=localStorage.getItem('forja-heroi-t20-v1');
+      if(rawStored){
+        const storedHero=JSON.parse(rawStored);
+        const storedRewards=Number(storedHero?.finances?.rewardFunds||0);
+        if(storedRewards>Number(value.rewardFunds||0)){
+          value.rewardFunds=storedRewards;
+        }
+        if(storedHero?.finances?.levelOneTibars!=null&&value.levelOneTibars===0&&Number(storedHero.finances.levelOneTibars)>0){
+          value.levelOneTibars=Number(storedHero.finances.levelOneTibars);
+        }
+      }
+    }catch(_){}
+  }
   value.levelOneTibars=Math.max(0,Number(value.levelOneTibars)||0);value.spent=Math.max(0,Number(value.spent)||0);
   value.rewardFunds=Math.max(0,Number(value.rewardFunds)||0);
+  const diceCount=Number(value.startingMoneyDiceCount),dieSize=Number(value.startingMoneyDieSize),moneyBonus=Number(value.startingMoneyBonus);
+  value.startingMoneyDiceCount=Number.isSafeInteger(diceCount)&&diceCount>=0&&diceCount<=1000?diceCount:4;
+  value.startingMoneyDieSize=Number.isSafeInteger(dieSize)&&dieSize>=2&&dieSize<=1000?dieSize:6;
+  value.startingMoneyBonus=Number.isFinite(moneyBonus)?moneyBonus:0;
   return value;
 }
 function startingFunds(){
@@ -608,7 +641,17 @@ function addCraftedItemToBackpack(itemId,quantity=1,options={},customItemObj=nul
 function formatTibars(value){return 'T$ '+Number(value||0).toLocaleString('pt-BR')}
 function renderStartingMoneyPanel(){
   const finances=financesState();
-  return panel('Dinheiro inicial','<div class="grid two"><label class="field"><span>Quantidade de tibares</span><input class="input" data-field="levelOneTibars" type="number" min="0" step="0.01" placeholder="0" value="'+(finances.startingLevel===1?(finances.levelOneTibars||''):startingFunds())+'"'+(finances.startingLevel===1?'':' disabled')+'></label><div class="summary-card"><small>Saldo disponível</small><strong>'+formatTibars(remainingFunds())+'</strong></div></div>');
+  const levelOne=finances.startingLevel===1;
+  return panel('Dinheiro inicial',`<div class="grid two">
+    <label class="field"><span>Quantidade de tibares</span><input class="input" data-field="levelOneTibars" type="number" min="0" step="0.01" placeholder="0" value="${levelOne?finances.levelOneTibars:startingFunds()}" ${levelOne?'':'disabled'}></label>
+    <div class="summary-card"><small>Saldo disponível</small><strong>${formatTibars(remainingFunds())}</strong></div>
+    ${levelOne?`<div class="grid three">
+      <label class="field"><span>Quantidade de dados</span><input class="input" data-field="startingMoneyDiceCount" type="number" min="0" max="1000" step="1" value="${finances.startingMoneyDiceCount}"></label>
+      <label class="field"><span>Lados do dado</span><input class="input" data-field="startingMoneyDieSize" type="number" min="2" max="1000" step="1" value="${finances.startingMoneyDieSize}"></label>
+      <label class="field"><span>Bônus em T$</span><input class="input" data-field="startingMoneyBonus" type="number" step="0.01" value="${finances.startingMoneyBonus}"></label>
+    </div>
+    <div class="inline-actions"><button class="button primary" type="button" data-action="roll-starting-money">Rolar dinheiro inicial</button><span class="help">Padrão da mesa: 4d6; ajuste os dados e o bônus conforme a orientação do mestre.</span></div>`:''}
+  </div>`);
 }
 function initialItemPlan(){
   const cls=classById(state.identity.classId),proficiencies=new Set(characterProficiencies()),arcanist=state.identity.classId==='arcanista'||DATA.classInheritance[state.identity.classId]==='arcanista',choices=[];

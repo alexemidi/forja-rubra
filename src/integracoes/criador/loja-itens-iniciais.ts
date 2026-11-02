@@ -998,7 +998,58 @@ renderSummary=function(){
   };
   return summaryBeforeArsenal()+renderStartingMoneyPanel()+panel('Mochila','<div class="ability-list">'+(items.length?items.map(item=>abilityHtml({nome:formatBackpackName(item)+' × '+item.quantity,descricao:item.ammoRemaining!==undefined?'Munições restantes: '+item.ammoRemaining:''})).join(''):'<p class="help">A mochila está vazia.</p>')+'</div>');
 };
-document.addEventListener('input',event=>{if(event.target.dataset.field==='levelOneTibars'){financesState().levelOneTibars=Math.max(0,Number(event.target.value)||0);persist();const values=event.target.closest('.panel-body')?.querySelectorAll('.summary-card strong');if(values?.length)values[values.length-1].textContent=formatTibars(remainingFunds())}},true);
+document.addEventListener('input',event=>{
+  const field=event.target?.dataset?.field;
+  if(field==='levelOneTibars'){
+    financesState().levelOneTibars=Math.max(0,Number(event.target.value)||0);
+    persist();
+    const values=event.target.closest('.panel-body')?.querySelectorAll('.summary-card strong');
+    if(values?.length)values[values.length-1].textContent=formatTibars(remainingFunds());
+    return;
+  }
+  if(['startingMoneyDiceCount','startingMoneyDieSize','startingMoneyBonus'].includes(field)){
+    const value=Number(event.target.value);
+    if(event.target.value.trim()===''||!Number.isFinite(value))return;
+    if(field!=='startingMoneyBonus'&&!Number.isSafeInteger(value))return;
+    financesState()[field]=value;
+    persist();
+  }
+},true);
+document.addEventListener('click',event=>{
+  const button=event.target?.closest?.('[data-action="roll-starting-money"]');
+  if(!button)return;
+  event.preventDefault();
+  const finance=financesState();
+  if(finance.startingLevel!==1)return;
+  const diceCount=Number(document.querySelector('[data-field="startingMoneyDiceCount"]')?.value);
+  const dieSize=Number(document.querySelector('[data-field="startingMoneyDieSize"]')?.value);
+  const bonus=Number(document.querySelector('[data-field="startingMoneyBonus"]')?.value);
+  const previous={
+    levelOneTibars:finance.levelOneTibars,
+    startingMoneyDiceCount:finance.startingMoneyDiceCount,
+    startingMoneyDieSize:finance.startingMoneyDieSize,
+    startingMoneyBonus:finance.startingMoneyBonus
+  };
+  let rolled;
+  try{
+    rolled=RegrasPersonagem.rolarDinheiroInicial(diceCount,dieSize,bonus);
+  }catch(error){
+    if(typeof toast==='function')toast(error instanceof Error?error.message:'Não foi possível rolar o dinheiro inicial.','error');
+    return;
+  }
+  finance.startingMoneyDiceCount=diceCount;
+  finance.startingMoneyDieSize=dieSize;
+  finance.startingMoneyBonus=bonus;
+  finance.levelOneTibars=rolled;
+  if(!persistNow()){
+    Object.assign(finance,previous);
+    renderStage();
+    if(typeof toast==='function')toast('Não foi possível salvar o dinheiro inicial rolado.','error');
+    return;
+  }
+  renderStage();
+  if(typeof toast==='function')toast(`Dinheiro inicial rolado: ${formatTibars(finance.levelOneTibars)}.`);
+},true);
 function syncInitialLevelFromPlanning(){
   if(state.step!==1||state.editingCharacter||state.completed.includes(1))return false;
   state.identity.initialLevel=validCharacterLevel(state.identity.plannedLevel);
@@ -1093,4 +1144,3 @@ function syncSheetHeadingMenu(){
   const menuHost=document.getElementById('sheetMenuContainer');
   if(menuHost) menuHost.remove();
 }
-

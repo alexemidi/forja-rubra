@@ -118,10 +118,10 @@ const contextVM = vm.createContext({
 
 const srcEnsure = fs.readFileSync(path.join(__dirname, '../src/funcionalidades/loja/05-03-ensureGeneralSaleModal.js'), 'utf8');
 
-const purchaseSnippet = srcEnsure.slice(
-  srcEnsure.indexOf('let generalPurchasePercent=100'),
-  srcEnsure.indexOf('if(typeof window!==')
-);
+const startIdx = srcEnsure.indexOf('generalPurchasePercent');
+const sliceStart = srcEnsure.lastIndexOf('let', startIdx);
+const sliceEnd = srcEnsure.indexOf('if (typeof window', startIdx) !== -1 ? srcEnsure.indexOf('if (typeof window', startIdx) : srcEnsure.indexOf('if(typeof window', startIdx);
+const purchaseSnippet = srcEnsure.slice(sliceStart !== -1 ? sliceStart : startIdx, sliceEnd !== -1 ? sliceEnd : undefined);
 
 vm.runInContext(purchaseSnippet, contextVM);
 
@@ -164,8 +164,9 @@ pPromise.then(res => {
   // 3. Validando velocidade de confirmação de venda em inventario/venda.js
   console.log('\n3. Validando rapidez e resposta visual instantânea na confirmação de venda...');
   const srcVenda = fs.readFileSync(path.join(__dirname, '../src/funcionalidades/criador/inventario/venda.js'), 'utf8');
-  assert.ok(srcVenda.includes('modal.hidden=true'), 'Deve fechar o modal');
-  assert.ok(srcVenda.indexOf('modal.hidden=true') < srcVenda.indexOf('persistNow()'), 'Deve fechar o modal ANTES de persistNow() para resposta visual instantânea');
+  const modalHiddenIdx = srcVenda.search(/modal\.hidden\s*=\s*true/);
+  assert.ok(modalHiddenIdx !== -1, 'Deve fechar o modal');
+  assert.ok(modalHiddenIdx < srcVenda.indexOf('persistNow()'), 'Deve fechar o modal ANTES de persistNow() para resposta visual instantânea');
   assert.ok(srcVenda.indexOf('toast(') < srcVenda.indexOf('persistNow()'), 'Deve emitir toast imediatamente antes de persistNow()');
   console.log('✔ Resposta visual imediata da venda (fechamento e feedback antes de persistência/save) validada!');
 
@@ -185,7 +186,7 @@ pPromise.then(res => {
   console.log('\n5. Validando compra de poções da Taverna com modal intermediário e Math.ceil...');
   const srcEventos = fs.readFileSync(path.join(__dirname, '../src/integracoes/criador/eventos-e-servicos.js'), 'utf8');
   assert.ok(srcEventos.includes('abrirModalCompraPocaoTaverna'), 'Deve chamar abrirModalCompraPocaoTaverna');
-  assert.ok(srcEventos.includes('Math.ceil(activePotionPurchaseBase*(activePotionPurchasePercent/100))'), 'Deve arredondar compra de poções para cima com Math.ceil');
+  assert.ok(/Math\.ceil\(activePotionPurchaseBase\s*\*\s*\(activePotionPurchasePercent\s*\/\s*100\)\)/.test(srcEventos), 'Deve arredondar compra de poções para cima com Math.ceil');
   console.log('✔ Modal intermediário e Math.ceil na compra de poções validados com sucesso!');
 
   console.log('\n======================================================');

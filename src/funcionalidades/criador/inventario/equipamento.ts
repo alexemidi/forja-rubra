@@ -93,9 +93,69 @@ function initEquipmentState(){
       characterHasFeature('arma_maior') ||
       characterHasFeature('arma_secundaria')
     );
+    const isInitialEquipmentPhase = state.step === 8 && !state.finished && !state.isEditingFinishedSheet;
+    const currentStyleKey = [
+      hasDualWieldStyle ? (hasBigOffhand ? 'dual_big' : 'dual') : '',
+      hasWeaponAndShieldStyle ? 'shield' : '',
+      hasOneHandStyle ? 'one' : '',
+      hasTwoHandStyle ? 'two' : ''
+    ].filter(Boolean).join('|');
+    const styleChanged = Boolean(currentStyleKey && (eq._appliedStyleKey !== currentStyleKey));
+
+    const styleWeapons = inventory.map((entry, index) => {
+      const item = catalog.get(entry.itemId) || entry.attachedItem || entry.engenhocaInfo?.attachedItem || entry;
+      if (item?.tipo !== 'arma' && entry.tipo !== 'arma' && !item?.arma && !entry.arma) return null;
+      const weapon = item.arma || entry.arma || {};
+      const grip = (weapon.propriedadesIds || []).includes('adaptavel')
+        ? 'adaptavel'
+        : weapon.empunhaduraId || 'uma_mao';
+      const danoStr = String(weapon.dano || '');
+      let damageVal = 0;
+      const dm = danoStr.match(/(\d+)d(\d+)/i);
+      if (dm) damageVal = Number(dm[1]) * ((Number(dm[2]) + 1) / 2);
+      else if (/^\d+$/.test(danoStr)) damageVal = Number(danoStr);
+      const baseRank = typeof weaponHierarchyRank === 'function' ? weaponHierarchyRank(item) : 0;
+      return {
+        id: equipEntryId(entry, index),
+        rank: (baseRank * 100) + damageVal,
+        grip,
+        isMelee: weapon.combateId !== 'a_distancia',
+        isSword: /espada|florete|cimitarra|sabre|katana|gladio|gládio|rapiera|espadim|wakizashi|kopesh/i.test((item.nome || '') + ' ' + (item.id || ''))
+      };
+    }).filter(Boolean);
+    const styleShields = inventory.map((entry, index) => {
+      const item = catalog.get(entry.itemId) || entry.attachedItem || entry.engenhocaInfo?.attachedItem || entry;
+      if (item?.tipo !== 'escudo' && entry.tipo !== 'escudo' && !item?.escudo && !entry.escudo) return null;
+      return { id: equipEntryId(entry, index), rank: Number(item?.escudo?.bonusDefesa || entry?.escudo?.bonusDefesa || 0) };
+    }).filter(Boolean);
+    const styleLoadout = styleWeapons.length &&
+      !hasRangedStyle && !hasThrowStyle && !hasPolearmStyle && !hasClassicStyle &&
+      typeof RegrasEquipamento?.selecionarArmamentoInicial === 'function'
+      ? RegrasEquipamento.selecionarArmamentoInicial(styleWeapons, styleShields, {
+        umaArma: hasOneHandStyle,
+        duasMaos: hasTwoHandStyle,
+        armaEEscudo: hasWeaponAndShieldStyle,
+        duasArmas: hasDualWieldStyle,
+        armaSecundariaGrande: hasBigOffhand
+      })
+      : null;
+    const styleLoadoutSignature = styleLoadout
+      ? JSON.stringify({
+        style: currentStyleKey,
+        weapons: styleWeapons.map(weapon => weapon.id),
+        shields: styleShields.map(shield => shield.id)
+      })
+      : '';
+    const initialStyleLoadoutChanged = Boolean(isInitialEquipmentPhase && styleLoadout && eq._appliedStyleSignature !== styleLoadoutSignature);
 
     // Auto-equipa arma seguindo a hierarquia e estilo de combate
-    if(eq.weaponId===null||eq.weaponId===undefined){
+    if((eq.weaponId===null||eq.weaponId===undefined||styleChanged||initialStyleLoadoutChanged)&&styleLoadout){
+      eq.weaponId=styleLoadout.weaponId;
+      eq.offhandId=styleLoadout.offhandId;
+      eq.shieldId=styleLoadout.shieldId;
+      eq._appliedStyleKey = currentStyleKey;
+      eq._appliedStyleSignature = styleLoadoutSignature;
+    }else if(eq.weaponId===null||eq.weaponId===undefined){
       let weaponEntry = null;
       if (hasRangedStyle) {
         weaponEntry = inventory.find((e, i) => {
@@ -218,14 +278,24 @@ function initEquipmentState(){
 
     // Identificar se há uma segunda arma no inventário
     const findSecondWeapon = () => {
-      return inventory.find((e, i) => {
+      const candidates = inventory.filter((e, i) => {
         const id = equipEntryId(e, i);
         if (id === eq.weaponId || matchEquipmentEntry(e, i, eq.weaponId)) return false;
         const item = catalog.get(e.itemId);
         if (item?.tipo !== 'arma' && e.tipo !== 'arma') return false;
         if (item?.arma?.empunhaduraId === 'duas_maos') return false;
+        if (hasDualWieldStyle && !hasBigOffhand && item?.arma?.empunhaduraId !== 'leve') return false;
         return true;
       });
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => {
+        const itemA = catalog.get(a.itemId);
+        const itemB = catalog.get(b.itemId);
+        const rankA = typeof weaponHierarchyRank === 'function' ? weaponHierarchyRank(itemA) : 0;
+        const rankB = typeof weaponHierarchyRank === 'function' ? weaponHierarchyRank(itemB) : 0;
+        return rankB - rankA;
+      });
+      return candidates[0];
     };
 
     // Se tem Estilo de Duas Armas OU se pegou duas armas iguais sem estilo de uma arma/escudo/duas mãos:
@@ -234,19 +304,34 @@ function initEquipmentState(){
       return (item?.tipo === 'arma' || e.tipo === 'arma') && item?.arma?.empunhaduraId !== 'duas_maos';
     }).length >= 2;
 
-    if (!isTwoHanded && (hasDualWieldStyle || twoEqualWeapons) && eq.weaponId && eq.weaponId !== 'none' && (eq.offhandId === null || eq.offhandId === undefined)) {
-      const secondWeapon = findSecondWeapon();
-      if (secondWeapon) {
-        eq.offhandId = equipEntryId(secondWeapon, inventory.indexOf(secondWeapon));
-        eq.shieldId = 'none';
+    if (!isTwoHanded && (hasDualWieldStyle || twoEqualWeapons) && eq.weaponId && eq.weaponId !== 'none') {
+      if (eq.offhandId === null || eq.offhandId === undefined || (hasDualWieldStyle && hasBigOffhand && eq.offhandId === 'none')) {
+        const secondWeapon = findSecondWeapon();
+        if (secondWeapon) {
+          eq.offhandId = equipEntryId(secondWeapon, inventory.indexOf(secondWeapon));
+          eq.shieldId = 'none';
+        }
+      } else if (hasDualWieldStyle && !hasBigOffhand && eq.offhandId !== 'none') {
+        const offEntry = inventory.find((e, i) => matchEquipmentEntry(e, i, eq.offhandId));
+        const offItem = offEntry ? catalog.get(offEntry.itemId) : null;
+        const mainEntry = inventory.find((e, i) => matchEquipmentEntry(e, i, eq.weaponId));
+        const mainItem = mainEntry ? catalog.get(mainEntry.itemId) : null;
+        const hasAnyLight = offItem?.arma?.empunhaduraId === 'leve' || mainItem?.arma?.empunhaduraId === 'leve';
+        if (!hasAnyLight) {
+          const lightWep = findSecondWeapon();
+          if (lightWep) {
+            eq.offhandId = equipEntryId(lightWep, inventory.indexOf(lightWep));
+            eq.shieldId = 'none';
+          } else {
+            eq.offhandId = 'none';
+          }
+        }
       }
     }
 
     if (hasWeaponAndShieldStyle && !isTwoHanded) {
-      if (eq.offhandId === null || eq.offhandId === undefined) {
-        eq.offhandId = 'none';
-      }
-      if (eq.shieldId === null || eq.shieldId === undefined) {
+      eq.offhandId = 'none';
+      if (eq.shieldId === null || eq.shieldId === undefined || eq.shieldId === 'none') {
         const shieldEntry = inventory.find((e, i) => catalog.get(e.itemId)?.tipo === 'escudo' || e.tipo === 'escudo' || e.escudo || e.attachedItem?.tipo === 'escudo');
         if (shieldEntry) eq.shieldId = equipEntryId(shieldEntry, inventory.indexOf(shieldEntry));
       }
