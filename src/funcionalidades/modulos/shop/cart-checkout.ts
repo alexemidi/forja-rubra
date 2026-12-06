@@ -8,8 +8,8 @@ import type {
   CartItemEntry,
   TransactionMode,
   TransactionPriceCalculation,
-} from '../../interfaces/market.ts';
-import { calcularPrecoComModificador } from '../../lib/t20/economy.ts';
+} from '../../../interfaces/market.ts';
+import { calcularPrecoComModificador } from '../../../lib/t20/economy.ts';
 
 export interface CartCheckoutSummary extends TransactionPriceCalculation {
   items: CartItemEntry[];

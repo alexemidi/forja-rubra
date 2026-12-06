@@ -85,7 +85,7 @@ test('Origem Cosmopolita - Liberação da Fase de Progressão no Nível 1 e Regr
   );
 
   // 6. Checar que Cosmopolita NÃO cria etapas na Fase 6 (apenas na progressão)
-  const phase6StagesCode = fs.readFileSync(path.resolve('src/features/creator/powers/phase6-stages.ts'), 'utf8');
+  const phase6StagesCode = fs.readFileSync(path.resolve('src/funcionalidades/modulos/creator/powers/phase6-stages.ts'), 'utf8');
   assert.ok(
     !phase6StagesCode.includes("stages.push({\n      type: 'cosmopolita'"),
     'phase6-stages.ts não deve registrar cosmopolita como subestágio da Fase 6'

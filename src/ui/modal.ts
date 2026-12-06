@@ -8,9 +8,9 @@
 import type {
   CartItemEntry,
   StandardModalAction,
-} from '../../interfaces/market.ts';
-import { calcularPrecoComModificador } from '../../lib/t20/economy.ts';
-import { escapeHtml } from './inventory-card.ts';
+} from '../interfaces/market.ts';
+import { calcularPrecoComModificador } from '../lib/t20/economy.ts';
+import { escapeHtml } from './card-inventario.ts';
 
 export interface TransactionModalProps {
   title: string;

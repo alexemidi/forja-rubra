@@ -4,8 +4,8 @@
  * Duplo Feérico, Cosmopolita e Futura Lenda.
  */
 
-import type { Phase6SubStage } from '../../../interfaces/powers.ts';
-import type { CharacterState } from '../../../interfaces/character-sheet.ts';
+import type { Phase6SubStage } from '../../../../interfaces/powers.ts';
+import type { CharacterState } from '../../../../interfaces/character-sheet.ts';
 
 export interface Phase6StageContext {
   state: CharacterState;

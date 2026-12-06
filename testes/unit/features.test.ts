@@ -57,10 +57,10 @@ import {
   decodeTableRulesCode,
   buildTableInviteUrl,
   calculateLevelTrainingBonuses,
-} from '../../src/features/index.ts';
+} from '../../src/funcionalidades/modulos/index.ts';
 
-import { formatCharacterProgressionPath } from '../../src/integrations/index.ts';
-import { FORJA_PAGES } from '../../src/pages/registry.ts';
+import { formatCharacterProgressionPath } from '../../src/integracoes/modulos/index.ts';
+import { FORJA_PAGES } from '../../src/paginas/registro.ts';
 
 // 1. Manufatura e Armadura de Pedra (restrição de Material Especial)
 {

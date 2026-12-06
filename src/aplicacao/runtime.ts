@@ -21,14 +21,14 @@ import {
   RegrasPersonagem,
 } from '../lib/t20/economy.ts';
 import { criarCalculoPorOperacao } from '../lib/calculation-cache.ts';
-import { sincronizarCabecalho } from '../components/ui/topbar.ts';
-import { formatarReducaoDano } from '../components/ui/damage-reduction.ts';
-import { tracosCondicao } from '../components/ui/condition-badges.ts';
+import { sincronizarCabecalho } from '../ui/cabecalho.ts';
+import { formatarReducaoDano } from '../ui/reducao-dano.ts';
+import { tracosCondicao } from '../ui/icones-condicoes.ts';
 import {
   renderTransactionModalHtml,
   renderConfirmModalHtml,
   renderChoiceModalHtml,
-} from '../components/ui/modal.ts';
+} from '../ui/modal.ts';
 import * as RegrasMochilas from '../lib/t20/encumbrance.ts';
 import * as RegrasMontarias from '../lib/t20/mounts.ts';
 import * as RegrasManufaturaTs from '../lib/t20/crafting/index.ts';
@@ -39,7 +39,7 @@ import {
   importarBackup,
   validarBackup,
 } from '../lib/storage/backup.ts';
-import { renderCardInventario } from '../components/ui/inventory-card.ts';
+import { renderCardInventario } from '../ui/card-inventario.ts';
 import {
   restaurarEstadoInterface,
   separarEstadoInterface,
@@ -52,9 +52,9 @@ import * as RegrasCriacaoDosDeuses from '../lib/t20/criacao-dos-deuses.ts';
 import * as RegrasArmaduraMecanizada from '../lib/t20/armadura-mecanizada.ts';
 import * as RegrasArtesaoCriativo from '../lib/t20/artesao-criativo.ts';
 import * as RegrasCampanha from '../lib/t20/regras-campanha.ts';
-import * as ForjaFeatures from '../features/index.ts';
-import { ExportacaoPersonagem } from '../integrations/export/character-export.ts';
-import { FORJA_PAGES } from '../pages/registry.ts';
+import * as ForjaFeatures from '../funcionalidades/modulos/index.ts';
+import { ExportacaoPersonagem } from '../integracoes/modulos/character-export.ts';
+import { FORJA_PAGES } from '../paginas/registro.ts';
 
 export const ForjaUnificada = Object.freeze({
   normalizarVitais,

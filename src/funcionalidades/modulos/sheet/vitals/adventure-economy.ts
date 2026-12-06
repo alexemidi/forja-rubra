@@ -4,12 +4,12 @@
  * atualização de PM temporários de aventura concedidos pelo poder Incentivador da Economia.
  */
 
-import type { Vitais, MaximoVitais, EscopoTemporario, ChaveVital } from '../../../interfaces/vitals.ts';
+import type { Vitais, MaximoVitais, EscopoTemporario, ChaveVital } from '../../../../interfaces/vitals.ts';
 import {
   normalizarVitais,
   calcularBonusIncentivadorEconomia,
   encerrarAventura,
-} from '../../../lib/t20/vitals.ts';
+} from '../../../../lib/t20/vitals.ts';
 
 export interface AdventureSpendingUpdateResult {
   vitals: Vitais;

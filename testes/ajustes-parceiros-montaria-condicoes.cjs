@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 test('Validação de Ícones de Condições (SVG limpos, sem rostos bizarros)', () => {
-  const iconesCode = fs.readFileSync(path.join(__dirname, '../src/components/ui/condition-badges.ts'), 'utf8');
+  const iconesCode = fs.readFileSync(path.join(__dirname, '../src/ui/icones-condicoes.ts'), 'utf8');
   assert.ok(iconesCode.includes('fraco:'), 'Deve conter ícone de fraco');
   assert.ok(iconesCode.includes('enredado:'), 'Deve conter ícone de enredado');
   assert.ok(iconesCode.includes('sangrando:'), 'Deve conter ícone de sangrando');

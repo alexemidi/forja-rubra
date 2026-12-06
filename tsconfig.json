@@ -29,10 +29,8 @@
   "include": [
     "src/nucleo/**/*.ts",
     "src/ui/**/*.ts",
-    "src/components/**/*.ts",
     "src/lib/**/*.ts",
     "src/interfaces/**/*.ts",
-    "src/tipos/**/*.d.ts",
     "testes/unit/**/*.ts"
   ],
   "exclude": [

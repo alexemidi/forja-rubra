@@ -10,7 +10,7 @@ const {
   isTwoHandedWeaponStyleActive,
   isWeaponAndShieldStyleActive,
   isDualWeaponAttackReady
-} = require('../../src/features/inventory/hands.ts');
+} = require('../../src/funcionalidades/modulos/inventory/hands.ts');
 
 test('Estilos de Combate: Estilo de Arma e Escudo aumenta em +2 o bônus na Defesa em Outros/Bônus apenas quando empunha arma + escudo', () => {
   const navCode = fs.readFileSync('src/compartilhado/criador/navegacao-validacao.ts', 'utf8');

@@ -3,8 +3,8 @@
  * Define o estado padrão, normalização e migração de esquemas persistidos.
  */
 
-import type { CharacterState } from '../../../interfaces/character-sheet.ts';
-import { restaurarEstadoInterface } from '../../../lib/storage/ui-state.ts';
+import type { CharacterState } from '../../../../interfaces/character-sheet.ts';
+import { restaurarEstadoInterface } from '../../../../lib/storage/ui-state.ts';
 
 export const STATE_SCHEMA_VERSION = 1;
 

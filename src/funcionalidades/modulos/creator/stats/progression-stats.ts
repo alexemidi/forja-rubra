@@ -3,13 +3,13 @@
  * Módulo puro parametrizado sem redefinições globais de progressionStats.
  */
 
-import type { Atributos, AtributoChave } from '../../../interfaces/attributes.ts';
+import type { Atributos, AtributoChave } from '../../../../interfaces/attributes.ts';
 import type {
   BaseCharacterStats,
   PassiveEffectsSummary,
   ProgressionSlot,
-} from '../../../interfaces/character-sheet.ts';
-import { estatisticas } from '../../../lib/t20/economy.ts';
+} from '../../../../interfaces/character-sheet.ts';
+import { estatisticas } from '../../../../lib/t20/economy.ts';
 
 export interface ClassProgressionInfo {
   id: string;

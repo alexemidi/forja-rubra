@@ -61,7 +61,7 @@ import {
   renderTransactionModalHtml,
   renderConfirmModalHtml,
   renderChoiceModalHtml,
-} from '../../src/components/ui/index.ts';
+} from '../../src/ui/index.ts';
 
 console.log('=== SUÍTE DE TESTES UNITÁRIOS EM TYPESCRIPT (FORJA T20) ===\n');
 
@@ -421,7 +421,7 @@ import {
 import {
   computePhase6SubStages,
   checkPhase6StageComplete,
-} from '../../src/features/creator/powers/phase6-stages.ts';
+} from '../../src/funcionalidades/modulos/creator/powers/phase6-stages.ts';
 
 {
   console.log('7. Testando Share Code T20 e Sub-Estágios da Fase 6 (TS)...');
