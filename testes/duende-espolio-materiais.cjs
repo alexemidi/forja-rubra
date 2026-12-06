@@ -138,11 +138,12 @@ console.log('✔ Lógica unificada de atributos do Duende validada com sucesso!'
 console.log('\n4. Validando layout de Duplo Feérico (classe ao lado)...');
 const caminhoCode = fs.readFileSync(path.join(__dirname, '../src/regras/criador/idade-complicacoes-e-caminho.js'), 'utf8');
 assert.ok(caminhoCode.includes('duplo-feerico-row'), 'Deve possuir classe duplo-feerico-row');
-assert.ok(caminhoCode.includes('display:flex;align-items:center;gap:8px'), 'Duplo Feérico deve usar display flex com alinhamento ao lado');
+assert.ok(caminhoCode.includes('class="power-row duplo-feerico-row'), 'A opção do Duplo Feérico deve usar a classe de alinhamento');
 
 const themeCss = fs.readFileSync(path.join(__dirname, '../src/estilos/criador/migration-theme.css'), 'utf8');
 assert.ok(themeCss.includes('.power-row.duplo-feerico-row'), 'CSS deve definir regra para duplo-feerico-row');
 assert.ok(themeCss.includes('flex-direction:row!important'), 'CSS deve garantir flex-direction row');
+assert.ok(themeCss.includes('.duplo-feerico-controls{display:flex;align-items:center;gap:8px;'), 'Busca e filtro do Duplo Feérico devem ficar alinhados em uma barra');
 
 console.log('✔ Alinhamento ao lado da classe em Duplo Feérico aprovado!');
 
@@ -229,4 +230,3 @@ console.log('✔ Organização das habilidades do Duende e presentes de magia va
 console.log('\n======================================================');
 console.log('🎉 SUCESSO TOTAL: Todas as validações passaram!');
 console.log('======================================================');
-

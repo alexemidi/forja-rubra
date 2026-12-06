@@ -687,9 +687,6 @@ function originMissingChoices(){
 
   if(activeRegional){
     const regSlug = typeof slug === 'function' ? slug(activeRegional.nome) : '';
-    if(regSlug === 'duplo_feerico' && (typeof selectedDuploFeericoPower !== 'function' || !selectedDuploFeericoPower())){
-      missing.push({title:'Duplo Feérico',message:'Escolha uma habilidade de classe de 1º nível para a origem Duplo Feérico.',selector:'[data-action="duplo-feerico-select-dropdown"], #duploFeericoChoiceSection, [data-action^="duplo-feerico"]',step:3});
-    }
     if(regSlug === 'aspirante_a_heroi' && !state.origin?.aspiranteHeroiAttr){
       missing.push({title:'Aspirante a Herói',message:'Escolha 1 atributo para receber o bônus permanente de +1 da origem.',selector:'.aspirante-heroi-section',step:3});
     }

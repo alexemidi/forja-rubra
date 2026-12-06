@@ -4,6 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
+import { readFileSync } from 'node:fs';
 
 import {
   normalizarVitais,
@@ -31,6 +32,8 @@ import {
   resolveEffectKey,
   calculateGolpePessoalCost,
   validateGolpePessoalBuild,
+  formatGolpePessoalAttack,
+  formatGolpePessoalWeaponAttack,
   intervalos,
   modificadores,
   limitar,
@@ -188,6 +191,7 @@ console.log('=== SUÍTE DE TESTES UNITÁRIOS EM TYPESCRIPT (FORJA T20) ===\n');
   const mockEffects = {
     BRUTAL: { name: 'Brutal', cost: 1, canRepeat: false },
     LETAL: { name: 'Letal', cost: 2, canRepeat: true, maxRepeats: 2 },
+    CONJURADOR: { name: 'Conjurador', cost: 1, variableCost: true, requiresChoice: 'spell' },
   };
   assert.equal(resolveEffectKey('brutal', mockEffects), 'BRUTAL');
   const cost = calculateGolpePessoalCost(
@@ -196,11 +200,94 @@ console.log('=== SUÍTE DE TESTES UNITÁRIOS EM TYPESCRIPT (FORJA T20) ===\n');
   );
   assert.equal(cost, 3);
   assert.equal(
+    calculateGolpePessoalCost(
+      [{ effectName: 'CONJURADOR', choices: ['Curar Ferimentos'], costOverride: 2 }],
+      mockEffects
+    ),
+    3
+  );
+  assert.equal(
     validateGolpePessoalBuild(
       { weapon: 'Espada Longa', effects: [{ effectName: 'BRUTAL', repeats: 1 }], totalCost: 1 },
       mockEffects
     ).isValid,
     true
+  );
+  assert.equal(
+    validateGolpePessoalBuild(
+      { weapon: 'Espada Longa', effects: [{ effectName: 'CONJURADOR', choices: ['Curar Ferimentos'], costOverride: 2 }], totalCost: 3 },
+      mockEffects,
+      undefined,
+      3
+    ).isValid,
+    true
+  );
+  assert.equal(
+    validateGolpePessoalBuild(
+      { weapon: 'Espada Longa', effects: [{ effectName: 'CONJURADOR', choices: ['Curar Ferimentos'], costOverride: 2 }], totalCost: 2 },
+      mockEffects
+    ).isValid,
+    false,
+    'O custo salvo deve corresponder ao custo calculado'
+  );
+  assert.deepEqual(
+    formatGolpePessoalAttack(
+      { weapon: 'Espada longa', attackBonus: '+8', damage: '1d8', damageBonus: '+4', damageType: 'Impacto', effects: [{ effectName: 'BRUTAL' }, { effectName: 'ELEMENTAL', repeats: 2, choices: ['fogo', 'frio'] }] },
+      {
+        BRUTAL: { name: 'Brutal', cost: 1, description: 'Dado adicional' },
+        ELEMENTAL: { name: 'Elemental', cost: 2, description: 'Dano elemental' },
+      }
+    ),
+    {
+      name: 'Golpe Pessoal · Espada longa',
+      attackBonus: '+8',
+      damage: '1d8+4+1d8+4d6 fogo/frio',
+      critical: '20/x2',
+      damageType: 'Impacto · fogo · frio',
+      range: 'Corpo a corpo',
+      effectsText: 'Brutal: Dado adicional; Elemental (2x) (fogo, frio): Dano elemental · Custo: 5 PM',
+    }
+  );
+  assert.deepEqual(
+    formatGolpePessoalWeaponAttack(
+      {
+        weaponEntryIds: ['sword-1'],
+        effects: [{ effectName: 'BRUTAL' }, { effectName: 'LETAL' }, { effectName: 'DESTRUIDOR' }],
+        totalCost: 5,
+      },
+      {
+        name: 'Espada Longa',
+        attackBonus: '+8',
+        damage: '1d8+4',
+        critical: '19',
+        damageType: 'corte',
+        range: 'Corpo a corpo',
+      },
+      {
+        BRUTAL: { name: 'Brutal', cost: 1, description: 'Dado adicional' },
+        LETAL: { name: 'Letal', cost: 2, description: 'Margem de ameaça' },
+        DESTRUIDOR: { name: 'Destruidor', cost: 2, description: 'Multiplicador de crítico' },
+      }
+    ),
+    {
+      name: 'Golpe Pessoal · Espada Longa',
+      attackBonus: '+8',
+      damage: '2d8+4',
+      critical: '17/3x',
+      damageType: 'corte',
+      range: 'Corpo a corpo',
+      effectsText: 'Brutal: Dado adicional; Letal: Margem de ameaça; Destruidor: Multiplicador de crítico · Custo: 5 PM',
+    }
+  );
+
+  const golpePessoalCatalog = JSON.parse(readFileSync(new URL('../../dados/golpe-pessoal.json', import.meta.url), 'utf8'));
+  for (const effect of ['AVANCO', 'BRANDO', 'CARREGADO', 'SEQUENCIAL', 'SIFAO', 'GOLPE_DE_ABERTURA', 'TRUQUE_SECRETO']) {
+    assert.ok(golpePessoalCatalog.effects[effect], effect + ' deve estar no catálogo');
+  }
+  const classPowerCatalog = JSON.parse(readFileSync(new URL('../../dados/criador-classPowers.json', import.meta.url), 'utf8'));
+  assert.equal(
+    classPowerCatalog.find((power: any) => power.id === 'guerreiro_golpe_pessoal')?.preRequisitosTexto,
+    '5º nível de guerreiro.'
   );
 
   const faixas = {

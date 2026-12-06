@@ -21,6 +21,9 @@ async function open(page){
   assert.equal(dom.window.document.documentElement.dataset.forjaReady,'true',page+': '+errors.join('\n'));
   return {dom,errors};
 }
+async function waitForProgressionTransition(w){
+  await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve))));
+}
 (async()=>{
   const server=spawn(process.execPath,[path.join(root,'ferramentas/servidor.cjs'),String(port)],{stdio:'pipe'});
   try{
@@ -104,7 +107,7 @@ async function open(page){
               setProgressionEditingIndex(1);renderStage();
               document.getElementById('stepNextButton').click();
             `);
-            await new Promise(r=>setTimeout(r,350));
+            await waitForProgressionTransition(w);
             assert.equal(w.eval('state.step'),7,'Confirmação do poder abre magias');
             assert.equal(w.eval('spellState().returnToProgression'),true);
             const fillSpells=()=>w.eval(`(()=>{
@@ -122,6 +125,7 @@ async function open(page){
             assert.equal(w.eval('progressionActivePowerIndex()'),2);
             assert.equal(w.eval('state.progression[2].powerId'),'','Não escolhe poder do próximo nível sozinho');
             w.eval(`state.progression[2].previewPowerId='arcanista_conhecimento_magico';renderStage();document.getElementById('nextButton').click()`);
+            await waitForProgressionTransition(w);
             assert.equal(w.eval('state.step'),7);
             assert.deepEqual(Array.from(fillSpells()),[]);
             w.eval('refreshSpellStage()');
@@ -129,6 +133,7 @@ async function open(page){
             w.eval('characterPendingChoices=()=>[];syncNextButtonState()');
             assert.equal(w.document.getElementById('nextButton').textContent,'Finalizar ficha');
             w.document.getElementById('nextButton').click();
+            await waitForProgressionTransition(w);
             assert.equal(w.eval('state.finished'),true);
             console.log('Progressão → magias → próximo nível → magias → finalizar ficha aprovado.');
             w.eval(`generateRandomCharacter({classId:'arcanista',level:3});state.finished=false;state.sheetView='';state.completed=state.completed.filter(s=>s!==10);state.step=10;state.progression[1].powerId='';state.progression[1].previewPowerId='';setProgressionEditingIndex(1);renderStage();previewProgressionPower(1,'arcanista_familiar')`);
@@ -141,7 +146,7 @@ async function open(page){
             assert.equal(w.eval('state.progression[1].previewPowerChoice'),'coruja');
             assert.equal(w.document.getElementById('stepNextButton').disabled,false);
             w.document.getElementById('stepNextButton').click();
-            await new Promise(r=>setTimeout(r,350));
+            await waitForProgressionTransition(w);
             assert.equal(w.eval('state.progression[1].powerChoice'),'coruja');
             assert(w.eval('sheetFeatureDisclosure({...progressionPowerById("arcanista_familiar"),sheetAttribute:state.progression[1].powerChoice},true)').includes('Coruja'));
             console.log('Familiar: descrição curta, janela com dez opções e escolha obrigatória aprovada.');

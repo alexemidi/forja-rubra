@@ -443,35 +443,6 @@ renderOrigins=function(){
           '</div>' +
         '</div>' +
       '</div>';
-    } else if(regSlug === 'duplo_feerico'){
-      state.powers = state.powers || {};
-      const allOptions = typeof duploFeericoOptions === 'function' ? duploFeericoOptions() : [];
-      const chosen = typeof selectedDuploFeericoPower === 'function' ? selectedDuploFeericoPower() : null;
-      const currentClassFilter = state.powers.duploFeericoFilterClass || '';
-      const searchQuery = slug(state.powers.duploFeericoSearch || '');
-      const filteredOptions = allOptions.filter(opt => {
-        if(currentClassFilter && opt.classId !== currentClassFilter) return false;
-        if(searchQuery && !slug(opt.nome + ' ' + opt.className).includes(searchQuery)) return false;
-        return true;
-      });
-      const otherClasses = [...new Map(allOptions.map(o => [o.classId, o.className])).entries()];
-      extra = '<div class="choice-section duplo-feerico-section" id="duploFeericoChoiceSection" style="margin-top:12px;background:#0d121a;border:1px solid #d9a84e44;border-radius:8px;padding:14px">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
-          '<strong style="color:var(--gold2);font-size:0.9rem">Benefício: Habilidade de Classe de 1º Nível</strong>' +
-          '<span class="tag ' + (chosen ? 'gold' : 'muted') + '">' + (chosen ? ('1/1 selecionado: ' + esc(chosen.nome)) : 'Escolha obrigatória') + '</span>' +
-        '</div>' +
-        '<div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center;">' +
-          '<select class="select" data-action="duplo-feerico-filter-class" style="max-width:200px;">' +
-            '<option value="">Todas as classes</option>' +
-            otherClasses.map(([id,name]) => '<option value="' + esc(id) + '" ' + (currentClassFilter === id ? 'selected' : '') + '>' + esc(name) + '</option>').join('') +
-          '</select>' +
-          '<input type="text" class="input search" id="duploFeericoSearch" placeholder="Pesquisar habilidade…" value="' + esc(state.powers.duploFeericoSearch || '') + '" style="flex:1;min-width:180px;">' +
-        '</div>' +
-        '<label class="field"><span>Habilidade de 1º Nível</span><select class="select" data-action="duplo-feerico-select-dropdown"><option value="">Selecione uma habilidade de classe de 1º nível…</option>' +
-          filteredOptions.map(opt => '<option value="' + esc(opt.key) + '" ' + (chosen?.key === opt.key ? 'selected' : '') + '>' + esc(opt.nome) + ' (' + esc(opt.className) + ')' + (opt.isDuploSpell ? ' · +1 PM / 1 Magia' : '') + '</option>').join('') +
-        '</select></label>' +
-        (chosen ? '<div class="power-detail" style="margin-top:8px"><strong>' + esc(chosen.nome) + ' (' + esc(chosen.className) + ')</strong><br>' + esc(chosen.descricao || '') + '</div>' : '') +
-      '</div>';
     }
     return extra;
   }
@@ -583,21 +554,6 @@ document.addEventListener('click', event => {
 });
 
 document.addEventListener('change', event => {
-  if (event.target.matches('[data-action="duplo-feerico-select-dropdown"]')) {
-    state.powers = state.powers || {};
-    const val = event.target.value;
-    if (val) {
-      state.powers.duploFeericoClassPower = val;
-      state.powers.duploFeericoPreview = val;
-      const opt = typeof duploFeericoOptions === 'function' ? duploFeericoOptions().find(o => o.key === val) : null;
-      if (opt) toast(opt.nome + ' selecionado para Duplo Feérico.');
-    } else {
-      delete state.powers.duploFeericoClassPower;
-    }
-    persistNow();
-    renderStage();
-    return;
-  }
   if (event.target.matches('[data-action="de-outro-mundo-spell"]')) {
     state.origin.deOutroMundo = state.origin.deOutroMundo || { spellId: '', keyAttr: 'int', form: 'habilidade', nature: 'magico' };
     state.origin.deOutroMundo.spellId = event.target.value;

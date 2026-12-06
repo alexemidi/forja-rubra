@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const require = createRequire(import.meta.url);
 const {
@@ -12,10 +14,28 @@ const {
   excluirPlanejamento,
   iniciarModoPlanejamento,
   encerrarModoPlanejamento,
+  obterProximoIndicePoderPendente,
   obterPlanejamentoParaProximoNivel,
   aplicarPlanejamentoProximoNivel,
   avaliarCompatibilidadePlanejamento
 } = require('../../src/regras/criador/planejamento-niveis.ts');
+const RegrasProgressao = require('../../src/regras/nucleo/progressao.ts');
+const RegrasCriacao = require('../../src/regras/nucleo/criacao.ts');
+
+test('Golpe Pessoal usa o nível de guerreiro planejado para validar o pré-requisito', () => {
+  const plannedProgression = Array.from({ length: 5 }, () => ({ classId: 'guerreiro' }));
+  const requiredClass = RegrasProgressao.classRequirementId(
+    '5º nível de guerreiro. [efeitos e escolhas do Golpe Pessoal]',
+    [{ id: 'guerreiro', nome: 'Guerreiro' }]
+  );
+  assert.equal(requiredClass, 'guerreiro');
+  const plannedClassLevel = RegrasCriacao.nivelClasse(plannedProgression, 4, requiredClass);
+  assert.equal(plannedClassLevel, 5);
+  assert.deepEqual(
+    RegrasProgressao.requisitosBasicos({ level: 5, attrs: [], skills: [] }, plannedClassLevel, {}, [], () => '', () => ''),
+    []
+  );
+});
 
 test('Planejamento de Níveis: Dinheiro Hipotético do Nível Alvo (Não Cumulativo com Anteriores)', () => {
   // Planejar para o Nível 2 ganha 300 T$
@@ -165,6 +185,27 @@ test('Planejamento de Níveis: Subir Nível Real Seguindo Planejamento Salvo', (
   assert.equal(nextInfo2.nextChoice.powerId, 'golpe_divino');
 });
 
+test('Planejamento guiado: confirma todos os poderes pendentes até o nível alvo', () => {
+  const character: any = {
+    planningTargetLevel: 5,
+    identity: { plannedLevel: 5 },
+    progression: [
+      { classId: 'guerreiro', powerId: 'ataque_especial' },
+      { classId: 'guerreiro', powerId: 'pancada_estonteante' },
+      { classId: 'guerreiro', powerId: '' },
+      { classId: 'guerreiro', powerId: '' },
+      { classId: 'guerreiro', powerId: '' },
+    ],
+  };
+  const hasPowerSlot = (_row: any, index: number) => [2, 4].includes(index);
+
+  assert.equal(obterProximoIndicePoderPendente(character, 1, hasPowerSlot), 2);
+  character.progression[2].powerId = 'durao';
+  assert.equal(obterProximoIndicePoderPendente(character, 2, hasPowerSlot), 4);
+  character.progression[4].powerId = 'ataque_reflexo';
+  assert.equal(obterProximoIndicePoderPendente(character, 4, hasPowerSlot), null);
+});
+
 test('Edição de Ataques na Ficha: Sobrescrita de Valores e Ataques Personalizados', () => {
   const stateMock: any = {
     attackOverrides: {
@@ -195,6 +236,15 @@ test('Edição de Ataques na Ficha: Sobrescrita de Valores e Ataques Personaliza
   assert.equal(stateMock.customAttacks.length, 1);
   assert.equal(stateMock.customAttacks[0].nome, 'Sopro do Dragão de Fogo');
   assert.equal(stateMock.customAttacks[0].alcance, 'Cone de 6m');
+});
+
+test('Edição de Ataques não oferece o botão redundante de adicionar ataques', () => {
+  const renderizacao = fs.readFileSync(
+    path.resolve('src/funcionalidades/criador/ficha/renderizacao.ts'),
+    'utf8'
+  );
+  assert.match(renderizacao, /Editar e Personalizar Ataques/);
+  assert.doesNotMatch(renderizacao, /btnAddCustomAttack/);
 });
 
 test('Habilidades das Armas: Armas Desbalanceadas sofrem -2 em Testes de Ataque', () => {
@@ -539,4 +589,22 @@ test('Ataques da Ficha: Aplicação Imediata de Bônus e Restauração aos Valor
   assert.match(customHtml, /\+6/);
   assert.match(customHtml, /2d6/);
   assert.match(customHtml, /Trevas/);
+
+
+  dummyState.customAttacks = [{
+    id: 'gp:0:esp_1',
+    source: 'golpe-pessoal',
+    progressionIndex: 0,
+    weaponEntryId: 'esp_1',
+    nome: 'Golpe Pessoal — Espada Longa',
+    ataque: '+5',
+    dano: '2d8+3',
+    critico: '18/x3',
+    tipoDano: 'Corte',
+    alcance: 'Corpo a corpo'
+  }];
+  const personalStrikeHtml = renderSheetAttackRows(inventory, catalog);
+  assert.match(personalStrikeHtml, /Golpe Pessoal — Espada Longa/);
+  assert.match(personalStrikeHtml, /2d8\+3/);
+  assert.match(personalStrikeHtml, /18\/x3/);
 });

@@ -65,8 +65,26 @@
     if(!el){el=document.createElement('div');el.id='forja-loader';el.className='forja-loader';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.innerHTML='<div class="forja-loading-eye" aria-hidden="true"></div><p>Preparando sua jornada<small>Carregando…</small></p>';document.body.append(el);}
     return el;
   }
-  function showLoading(){const el=loader();el.hidden=false;el.classList.remove('is-finished');document.documentElement.dataset.forjaLoading='true';}
-  function endLoading(owner){if(owner&&transitionOwner!==owner)return;clearTimeout(transitionTimer);transitionOwner=null;delete document.documentElement.dataset.forjaLoading;const el=document.getElementById('forja-loader');if(el)el.hidden=true;}
+  function showLoading(title?: string, message?: string){
+    const el=loader();
+    if(title || message){
+      const p = el.querySelector('p');
+      if(p) p.innerHTML = (title || 'Preparando sua jornada') + '<small>' + (message || 'Carregando…') + '</small>';
+    }
+    el.hidden=false;
+    el.classList.remove('is-finished');
+    document.documentElement.dataset.forjaLoading='true';
+  }
+  function endLoading(owner?: any){
+    if(owner&&transitionOwner!==owner)return;
+    clearTimeout(transitionTimer);
+    transitionOwner=null;
+    delete document.documentElement.dataset.forjaLoading;
+    const el=document.getElementById('forja-loader');
+    if(el){el.classList.add('is-finished');el.hidden=true;}
+  }
+  (window as any).showForjaTransition = showLoading;
+  (window as any).hideForjaTransition = endLoading;
   function waitForFrame(frame){
     endLoading();transitionOwner=frame;
     transitionTimer=setTimeout(()=>{if(transitionOwner===frame)showLoading()},180);

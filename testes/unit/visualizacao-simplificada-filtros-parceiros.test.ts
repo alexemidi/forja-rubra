@@ -152,6 +152,12 @@ test('Card único de poder não deve esticar no CSS', () => {
   assert.ok(migrationCss.includes('.power-search-mode-btn'), 'O botão de pesquisa relativa deve ter estilização dedicada');
 });
 
+test('Escolhas raciais do Duende devem rolar dentro do painel na fase de Poderes', () => {
+  const migrationCss = fs.readFileSync('src/estilos/criador/migration-theme.css', 'utf8');
+  assert.ok(migrationCss.includes('body.stage-powers-active .panel:has(input[data-group="duende_presentes"]) > .panel-body'), 'O painel de Presentes de Magia e de Caos deve ter rolagem própria');
+  assert.ok(migrationCss.includes('overflow-y: auto !important;'), 'O painel deve permitir rolagem vertical');
+});
+
 test('Visualização Simplificada Reduzida e Grid de 3 Colunas Alinhadas', () => {
   // 1. Checar CSS da Loja para 3 colunas e cards sem aspect-ratio forçado
   const lojaCss0 = fs.readFileSync('src/estilos/loja/0.css', 'utf8');

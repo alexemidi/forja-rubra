@@ -51,6 +51,27 @@ test('Origem Cosmopolita - Liberação da Fase de Progressão no Nível 1 e Regr
     browserCode.includes('Clique em Avançar para confirmar este poder.'),
     'O painel de detalhes da progressão deve conter a dica de confirmação de avanço'
   );
+  assert.ok(
+    browserCode.includes("const searchQuery = String(row.powerSearchQuery || '').trim().toLowerCase();") &&
+    browserCode.indexOf('const matchingSourceEntries = sourceEntries') <
+      browserCode.indexOf('.map((power: any) => ({ power, verdict: eligibility(power) }))'),
+    'A busca deve filtrar os poderes antes de avaliar requisitos e montar a lista'
+  );
+  const navigationCode = fs.readFileSync(path.resolve('src/compartilhado/criador/navegacao-validacao.ts'), 'utf8');
+  assert.ok(
+    navigationCode.includes('q.startsWith(previousQuery)'),
+    'A busca deve filtrar a lista existente quando o texto é ampliado, sem reconstruí-la a cada tecla'
+  );
+  assert.ok(
+    navigationCode.includes('function runProgressionTransition(message: string, action: () => void)') &&
+    navigationCode.includes("runProgressionTransition('Confirmando escolha…'"),
+    'A confirmação da progressão deve apresentar a tela de carregamento antes da transição'
+  );
+  const transitionCss = fs.readFileSync(path.resolve('src/estilos/criador/0.css'), 'utf8');
+  assert.ok(
+    transitionCss.includes('.progression-transition-loader {'),
+    'A tela de carregamento da progressão deve usar um estilo reutilizável'
+  );
 
   // 5. Checar correção de navegação por setas na progressão
   const seqCode = fs.readFileSync(path.resolve('src/funcionalidades/criador/fases/poderes-sequenciais.ts'), 'utf8');

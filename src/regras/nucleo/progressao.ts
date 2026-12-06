@@ -1,4 +1,10 @@
 const RegrasProgressao=Object.freeze({
+  classRequirementId(text,classes){
+    const match=String(text||'').match(/nível\s+(?:de|na classe)\s+([^.;\[]+)/i);
+    if(!match)return'';
+    const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    return (classes||[]).find(item=>normalize(item.id)===normalize(match[1])||normalize(item.nome)===normalize(match[1]))?.id||'';
+  },
   requisitosBasicos(requirements,classLevel,attrs,trained,attributeLabel,skillLabel){
     const reasons=[];
     if(requirements.level>classLevel)reasons.push('Requer nível '+requirements.level+' nesta classe.');

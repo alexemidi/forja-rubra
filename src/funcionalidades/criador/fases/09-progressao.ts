@@ -98,6 +98,14 @@ function progressionActivePowerIndex(){
 function setProgressionEditingIndex(index){state.progressionActiveIndex=index;state.identity.editingLevel=index>=0?index+1:state.identity.plannedLevel}
 function progressionPowerVerdict(power,index){if(power?.distinctionPower||String(power?.id||'').startsWith('distincao:'))return typeof progressionDistinctionEligibility==='function'?progressionDistinctionEligibility(power,index):{ok:true,reasons:[]};if(power?.generalPower)return progressionGeneralEligibility(power,index);if(power?.raceOption||String(power?.id||'').startsWith('racial:'))return typeof progressionRaceEligibility==='function'?progressionRaceEligibility(power,index):{ok:true,reasons:[]};return classProgressionEligibility(power,index)}
 function nextUnresolvedProgressionIndex(after=-1){return state.progression.findIndex((entry,index)=>index>after&&powerSlotAt(classById(entry.classId),classLevelAt(index,entry.classId))&&!progressionPowerById(entry.powerId))}
+function progressionGolpePessoalReview(levelIndex){
+  if(!state.isLevelingUp||state.isTrainingPowerProgression||levelIndex<=0||Number(state.golpePessoalReviewedLevel)===levelIndex+1)return null;
+  for(let index=levelIndex-1;index>=0;index--){
+    const row=state.progression[index];
+    if(row?.powerId==='guerreiro_golpe_pessoal')return {ownerIndex:index,row};
+  }
+  return null;
+}
 function syncProgressionFooter(){
   if(state.step !== 10) return;
   const review=document.getElementById('reviewProgressionButton');
@@ -108,13 +116,22 @@ function syncProgressionFooter(){
   const allPending=typeof characterPendingChoices==='function'?characterPendingChoices():missing;
   const active=progressionActivePowerIndex();
   const row=state.progression[active];
+  const golpePessoalReview=progressionGolpePessoalReview(active);
   const cls=classById(row?.classId);
   const level=classLevelAt(active,row?.classId);
   const hasSlot=Boolean(cls && powerSlotAt(cls,level));
   const isMulticlassLevel1 = active > 0 && level === 1 && !hasSlot;
   const candidate=row?(progressionPowerById(row.previewPowerId||row.powerId)):null;
   const verdict=candidate?progressionPowerVerdict(candidate,active):null;
-  const readyToConfirm=isMulticlassLevel1 || Boolean(row?.previewPowerId&&verdict?.ok&&(!['classe_aumento_de_atributo','arcanista_familiar','arcanista_familiar_aprimorado'].includes(candidate?.id)||row.previewPowerChoice));
+  const needsGolpePessoalBuild=candidate?.id==='guerreiro_golpe_pessoal';
+  const validGolpePessoalBuild=needsGolpePessoalBuild&&typeof validateProgressionGolpePessoal==='function'
+    ? validateProgressionGolpePessoal(row?.previewGolpePessoalBuild,active)
+    : false;
+  const readyToConfirm=isMulticlassLevel1 || Boolean(row?.previewPowerId&&verdict?.ok&&(
+    needsGolpePessoalBuild
+      ? validGolpePessoalBuild
+      : (!['classe_aumento_de_atributo','arcanista_familiar','arcanista_familiar_aprimorado'].includes(candidate?.id)||row.previewPowerChoice)
+  ));
   const hasConfirmedPower=isMulticlassLevel1 || Boolean(row?.powerId&&(!row?.previewPowerId||row.previewPowerId===row.powerId));
   const powerLevelIndices=progressionLevelIndices();
   const curPos=powerLevelIndices.indexOf(active);
@@ -135,9 +152,11 @@ function syncProgressionFooter(){
     if(stepPrev) stepPrev.hidden = true;
     if(stepNext){
       stepNext.hidden = false;
-      const canStep = readyToConfirm || hasConfirmedPower;
+      const reviewBuild=golpePessoalReview?.row?.previewGolpePessoalBuild||golpePessoalReview?.row?.golpePessoalBuild;
+      const reviewValid=Boolean(golpePessoalReview&&typeof validateProgressionGolpePessoal==='function'&&validateProgressionGolpePessoal(reviewBuild,golpePessoalReview.ownerIndex,active));
+      const canStep = golpePessoalReview ? reviewValid : readyToConfirm || hasConfirmedPower;
       stepNext.disabled = !canStep;
-      stepNext.innerHTML = isMulticlassLevel1 ? 'Confirmar nível →' : (distIconMini + 'Confirmar poder →');
+      stepNext.innerHTML = golpePessoalReview ? 'Confirmar Golpe Pessoal →' : (isMulticlassLevel1 ? 'Confirmar nível →' : (distIconMini + 'Confirmar poder →'));
     }
   } else if(state.isTrainingPowerProgression){
     if(next) next.hidden = true;
@@ -292,7 +311,7 @@ function renderProgressionSpecialGrants(row,index,level){
 
 function renderProgressionPhase(){
   ensureProgression();
-  const activeIndex=progressionActivePowerIndex(),rows=state.progression.map((row,index)=>{
+  const activeIndex=progressionActivePowerIndex(),golpePessoalReview=progressionGolpePessoalReview(activeIndex),rows=state.progression.map((row,index)=>{
     if(index!==activeIndex)return '';
     const cls=classById(row.classId),level=classLevelAt(index,row.classId),abilities=(cls?.habilidades||[]).filter(ability=>Number(ability.nivel)===level),selected=progressionPowerById(row.powerId),isCosmoSlot=index===0&&typeof hasCosmopolita==='function'&&hasCosmopolita(),hasSlot=Boolean(cls && powerSlotAt(cls,level))||isCosmoSlot,active=index===activeIndex;
     const isMulticlassLevel1 = index > 0 && level === 1 && !hasSlot;
@@ -327,22 +346,29 @@ function renderProgressionPhase(){
     const classLabelText = isCosmoSlot ? 'Classe · nível 1 nela (Origem Cosmopolita ativa)' : ('Classe · nível '+level+' nela');
     const classFieldHtml = '<label class="field" style="margin:0;flex:1;min-width:200px;"><span>'+classLabelText+'</span><select class="select" data-action="progress-class" data-index="'+index+'" '+(index===0?'disabled':'')+'>'+sortedClasses.map(option=>'<option value="'+option.id+'" '+(option.id===row.classId?'selected':'')+'>'+esc(option.nome)+'</option>').join('')+'</select></label>';
     const classAndSearchRow = '<div class="progression-class-and-search" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px;">' + classFieldHtml + '</div>';
-    return '<section class="level-row progression-level-row '+(active?'active':'collapsed')+'" data-progression-level="'+index+'"><div class="level-badge">Nv. '+(index+1)+'</div><div>'+classAndSearchRow+'<div class="progression-level-summary">'+summary.map(name=>'<strong>'+esc(name)+'</strong>').join('')+'</div>'+(!isMulticlassLevel1 && abilities.length?'<details class="progression-ability-details"><summary>Detalhes das habilidades deste nível</summary><div class="ability-list">'+abilities.map(ability=>abilityHtml(ability)).join('')+'</div></details>':'')+multiclassBoxHtml+specialGrantHtml+(active && hasSlot ? renderClassPowerBrowser(row,index,cls) : '')+'</div></section>';
+    const progressionContent=active&&golpePessoalReview
+      ? renderGolpePessoalReviewScreen(golpePessoalReview.row,golpePessoalReview.ownerIndex,index)
+      : active&&hasSlot ? renderClassPowerBrowser(row,index,cls) : '';
+    return '<section class="level-row progression-level-row '+(active?'active':'collapsed')+'" data-progression-level="'+index+'"><div class="level-badge">Nv. '+(index+1)+'</div><div>'+classAndSearchRow+'<div class="progression-level-summary">'+summary.map(name=>'<strong>'+esc(name)+'</strong>').join('')+'</div>'+(!isMulticlassLevel1 && abilities.length?'<details class="progression-ability-details"><summary>Detalhes das habilidades deste nível</summary><div class="ability-list">'+abilities.map(ability=>abilityHtml(ability)).join('')+'</div></details>':'')+multiclassBoxHtml+specialGrantHtml+progressionContent+'</div></section>';
   }).join('');
   const powerLevelIndices=progressionLevelIndices();
   const prevPowerIndex=[...powerLevelIndices].reverse().find(i=>i<activeIndex);
   const nextPowerIndex=powerLevelIndices.find(i=>i>activeIndex);
   const displayLevel=Math.max(1,activeIndex+1);
-  const cancelActionText = state.isPlanningMode ? 'Cancelar planejamento' : 'Cancelar subida de nível';
-  const cancelActionHtml = state.isLevelingUp
-    ? '<button type="button" class="button danger small" data-action="cancel-level-up" style="font-size:0.72rem;padding:4px 10px;margin-left:auto;">' + cancelActionText + '</button>'
-    : (state.isTrainingPowerProgression
-      ? '<button type="button" class="button danger small" data-action="cancel-training-power" style="font-size:0.72rem;padding:4px 10px;margin-left:auto;">Cancelar treino de poder</button>'
-      : '');
+  const cancelActionHtml = state.isTrainingPowerProgression
+    ? '<button type="button" class="button danger small" data-action="cancel-training-power">Cancelar treino de poder</button>'
+    : '';
   const titleText = state.isTrainingPowerProgression
     ? 'Treino de Poder (Nível ' + displayLevel + ')'
     : 'Visualizando Nível ' + displayLevel + ' de ' + state.identity.plannedLevel;
-  const levelIndicator='<div class="inline-actions progression-add-action" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px"><span style="font-weight:700;color:var(--gold2);font-size:0.9rem;">'+titleText+'</span>'+cancelActionHtml+'</div>';
+  const levelNavigationHtml = state.isLevelingUp || state.isEditingFinishedSheet || state.editingCharacter
+    ? '<div class="progression-level-navigation progression-add-action">'
+      + (prevPowerIndex !== undefined ? '<button type="button" class="button small" data-action="progression-navigate-level" data-index="' + activeIndex + '" data-target-index="' + prevPowerIndex + '"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M9 1 3 6l6 5z"></path></svg><span>Nível ' + (prevPowerIndex + 1) + '</span></button>' : '<span></span>')
+      + '<span class="progression-level-title">' + titleText + '</span>'
+      + (nextPowerIndex !== undefined ? '<button type="button" class="button small" data-action="progression-navigate-level" data-index="' + activeIndex + '" data-target-index="' + nextPowerIndex + '"><span>Nível ' + (nextPowerIndex + 1) + '</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 1 6 5-6 5z"></path></svg></button>' : cancelActionHtml)
+      + '</div>'
+    : '<div class="inline-actions progression-add-action"><span class="progression-level-title">' + titleText + '</span>' + cancelActionHtml + '</div>';
+  const levelIndicator=levelNavigationHtml;
   return panel('Progressão de níveis',levelIndicator+'<div class="progression">'+rows+'</div>','Multiclasse usa os PV de nível subsequente e não concede novas perícias ou proficiências.');
 }
 const renderProgressionPhaseExpanded=renderProgressionPhase;

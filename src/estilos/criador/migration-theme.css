@@ -38,6 +38,9 @@ body{background-color:var(--forja-ink)!important;background-image:radial-gradien
 .power-row.duplo-feerico-row{display:flex!important;align-items:center!important;gap:8px!important;flex-direction:row!important;text-align:left!important}
 .power-row.duplo-feerico-row strong{display:inline!important;margin:0!important;font-size:0.8rem!important}
 .power-row.duplo-feerico-row .tag{margin:0!important;font-size:0.65rem!important}
+.duplo-feerico-controls{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.duplo-feerico-controls>.select{max-width:200px}
+.duplo-feerico-controls>.input{flex:1;min-width:180px}
 button:disabled,.button:disabled,.btn:disabled,button.disabled,.button.disabled,.btn.disabled,[aria-disabled="true"],button.is-incomplete,.button.is-incomplete{opacity:.35!important;filter:grayscale(1)!important;cursor:not-allowed!important;transform:none!important;background:var(--surface3,#1a1e28)!important;border-color:rgba(255,255,255,0.1)!important;color:var(--muted,#7c879a)!important;box-shadow:none!important;text-shadow:none!important}
 button:disabled:hover,.button:disabled:hover,.btn:disabled:hover,button.disabled:hover,.button.disabled:hover,.btn.disabled:hover,button.is-incomplete:hover,.button.is-incomplete:hover{background:var(--surface3,#1a1e28)!important;border-color:rgba(255,255,255,0.1)!important;color:var(--muted,#7c879a)!important;box-shadow:none!important;filter:grayscale(1)!important;cursor:not-allowed!important;transform:none!important}.toast{border-color:var(--forja-red-hot)!important;background:#1e1014!important;color:var(--text)!important}
 .age-extension{margin-top:14px}.age-check{display:flex;align-items:center;gap:8px;color:var(--text);font-weight:700}.age-check input{width:auto}.age-fields{margin-top:12px}.age-complication-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}@media(max-width:680px){.age-complication-grid{grid-template-columns:1fr}}
@@ -1726,6 +1729,11 @@ body.stage-powers-active .panel-body {
   flex-direction: column !important;
   overflow: hidden !important;
   padding: 10px 14px !important;
+}
+
+body.stage-powers-active .panel:has(input[data-group="duende_presentes"]) > .panel-body {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
 }
 
 .power-stage-wrapper {

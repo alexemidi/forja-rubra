@@ -84,7 +84,8 @@ function renderClassPowerDetailPanel(preview: any, verdict: any, row: any, index
   const metaHtml = '<div class="power-detail-meta"><span class="power-meta-cat">' + esc(catLabel) + '</span>' + (bookName ? '<span class="power-meta-book">' + esc(bookName) + '</span>' : '') + '</div>';
 
   // Texto canônico de pré-requisito (simples abaixo da descrição, mesma cor e fonte)
-  const prereqText = preview.preRequisitosTexto || preview.prerequisitesText || preview.preRequisito || '';
+  const rawPrereqText = preview.preRequisitosTexto || preview.prerequisitesText || preview.preRequisito || '';
+  const prereqText = String(rawPrereqText).split('[')[0].trim();
   const prereqHtml = prereqText ? '<p style="margin-top:8px;font-size:0.82rem;line-height:1.4;color:inherit;"><strong>Pré-requisito:</strong> ' + esc(prereqText) + '</p>' : '';
 
   // Atributos para Aumento de Atributo
@@ -118,12 +119,388 @@ function renderClassPowerDetailPanel(preview: any, verdict: any, row: any, index
       + '</div>';
   }
   const reasonsHtml = verdict?.reasons?.length ? '<div class="power-status locked" style="display:block;margin-top:8px">' + esc(verdict.reasons.join(' ')) + '</div>' : '';
+  const golpePessoalBuilder = preview.id === 'guerreiro_golpe_pessoal'
+    ? renderGolpePessoalBuilder(row, index)
+    : '';
   const familiarBtn = (['arcanista_familiar', 'arcanista_familiar_aprimorado'].includes(preview.id))
     ? '<button type="button" class="button primary" data-action="choose-familiar" data-index="' + index + '" style="margin-top:10px">' + (typeof familiarById === 'function' && familiarById(row.previewPowerChoice || row.powerChoice) ? 'Familiar: ' + esc(familiarById(row.previewPowerChoice || row.powerChoice)[1]) + ' · alterar' : 'Escolher familiar') + '</button>'
     : '';
   const confirmHint = '<p class="power-confirm-hint" style="margin-top:auto;padding-top:14px;border-top:1px solid #2e161a;color:var(--gold2,#f5c879);font-size:0.78rem;text-align:center;">Clique em Avançar para confirmar este poder.</p>';
-  return '<aside class="power-detail-panel">' + distBadge + metaHtml + '<h4>' + esc(preview.nome) + '</h4><p>' + esc(description) + '</p>' + prereqHtml + reasonsHtml + attrChoices + profChoices + familiarBtn + confirmHint + '</aside>';
+  return '<aside class="power-detail-panel">' + distBadge + metaHtml + '<h4>' + esc(preview.nome) + '</h4><p>' + esc(description) + '</p>' + prereqHtml + reasonsHtml + attrChoices + profChoices + golpePessoalBuilder + familiarBtn + confirmHint + '</aside>';
 }
+
+function parseGolpePessoalBuild(value: unknown): any {
+  if (value && typeof value === 'object' && !Array.isArray(value)) return value;
+  if (typeof value !== 'string' || !value) return null;
+  try {
+    const parsed = JSON.parse(value);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function progressionGolpePessoalWeapons(): any[] {
+  const inventory = typeof characterInventory === 'function' ? characterInventory() : [];
+  const catalog = typeof getEquipmentCatalog === 'function' ? getEquipmentCatalog() : new Map();
+  return inventory.flatMap((entry: any, index: number) => {
+    const item = catalog.get(entry.itemId) || entry.item || entry;
+    if (item?.tipo !== 'arma' && !item?.arma) return [];
+    const entryId = typeof equipEntryId === 'function'
+      ? String(equipEntryId(entry, index))
+      : String(entry.instanceId || entry.uid || entry.id || entry.itemId + ':' + index);
+    const name = typeof getSheetItemDisplayName === 'function'
+      ? getSheetItemDisplayName(entry, catalog)
+      : entry.options?.customName || entry.displayName || item.nome || entry.itemName || 'Arma';
+    return [{ entryId, entry, item, name }];
+  });
+}
+
+function validateProgressionGolpePessoal(value: unknown, index: number, limitIndex = index): boolean {
+  const build = parseGolpePessoalBuild(value);
+  const catalog = DATA.golpePessoal;
+  const module = typeof ForjaGolpePessoal !== 'undefined' ? ForjaGolpePessoal : null;
+  if (!build || !catalog?.effects || !module) return false;
+  if (Array.isArray(build.weaponEntryIds)) {
+    const availableIds = new Set(progressionGolpePessoalWeapons().map(weapon => weapon.entryId));
+    if (!build.weaponEntryIds.length || build.weaponEntryIds.some((id: string) => !availableIds.has(id))) return false;
+  }
+  const cost = module.calculateGolpePessoalCost(build.effects || [], catalog.effects, catalog.legacyKeys);
+  return module.validateGolpePessoalBuild(
+    { ...build, totalCost: cost },
+    catalog.effects,
+    catalog.legacyKeys,
+    limitIndex + 1
+  ).isValid;
+}
+
+function syncGolpePessoalAttacksForRow(row: any, index: number, limitIndex = Math.max(index, validCharacterLevel(state.identity?.plannedLevel) - 1)): void {
+  const generatedPrefix = 'gp:' + index + ':';
+  const currentAttacks = Array.isArray(state.customAttacks) ? state.customAttacks : [];
+  state.customAttacks = currentAttacks.filter((attack: any) => (
+    attack?.source !== 'golpe-pessoal' || !String(attack.id || '').startsWith(generatedPrefix)
+  ));
+  const build = row?.powerId === 'guerreiro_golpe_pessoal' ? row.golpePessoalBuild : null;
+  const catalog = DATA.golpePessoal;
+  if (!build || !Array.isArray(build.weaponEntryIds) || !validateProgressionGolpePessoal(build, index, limitIndex)) return;
+
+  const weapons = progressionGolpePessoalWeapons();
+  const selectedIds = new Set(build.weaponEntryIds);
+  const overrides = state.attackOverrides && typeof state.attackOverrides === 'object' ? state.attackOverrides : {};
+  const eq = typeof equipmentState === 'function' ? equipmentState() : {};
+  const rangeLabels: Record<string, string> = { curto: 'Curto', medio: 'Médio', longo: 'Longo', '3m': '3m', '4_5m': '4,5m', cone_de_6m: 'Cone de 6m' };
+
+  for (const weapon of weapons) {
+    if (!selectedIds.has(weapon.entryId)) continue;
+    const item = weapon.item;
+    let grip = item?.arma?.empunhaduraId || 'uma_mao';
+    const isAdaptable = (item?.arma?.propriedadesIds || []).includes('adaptavel');
+    if (isAdaptable && eq.weaponId && typeof matchEquipmentEntry === 'function' && matchEquipmentEntry(weapon.entry, -1, eq.weaponId)) {
+      grip = typeof equippedWeaponHandedness === 'function'
+        ? equippedWeaponHandedness()
+        : eq.adaptableHandedness?.[eq.weaponId] || 'uma_mao';
+    } else if (isAdaptable && eq.offhandId && typeof matchEquipmentEntry === 'function' && matchEquipmentEntry(weapon.entry, -1, eq.offhandId)) {
+      grip = eq.adaptableHandedness?.[eq.offhandId] || 'uma_mao';
+    } else if (isAdaptable) {
+      grip = 'uma_mao';
+    }
+
+    const stats = typeof effectiveWeaponStats === 'function'
+      ? effectiveWeaponStats(item, grip, weapon.entry)
+      : typeof weaponPassiveStats === 'function'
+        ? weaponPassiveStats(item, weapon.entry)
+        : { attack: 0, damage: '—', critical: null };
+    const overrideKey = weapon.entry?.instanceId || weapon.entry?.itemId || item?.id || weapon.name;
+    const override = overrides[overrideKey] || (item?.id ? overrides[item.id] : null) || (weapon.entry?.itemId ? overrides[weapon.entry.itemId] : null);
+    const name = override?.nome || weapon.name;
+    const attackBonus = override?.ataque || (Number(stats.attack) >= 0 ? '+' + Number(stats.attack) : String(stats.attack || 0));
+    const damage = override?.dano || stats.damage || '—';
+    const critical = override?.critico || (typeof formatWeaponCritical === 'function'
+      ? formatWeaponCritical(stats.critical || item?.arma?.critico)
+      : '20/x2');
+    const damageType = override?.tipoDano || (item?.arma?.tipoDanoIds || []).join('/') || '—';
+    const rangeId = item?.arma?.alcanceId;
+    const range = override?.alcance || (rangeId
+      ? ((typeof RANGE_LABELS !== 'undefined' && RANGE_LABELS[rangeId]) || rangeLabels[rangeId] || rangeId)
+      : item?.arma?.combateId === 'a_distancia' ? '—' : 'Corpo a corpo');
+    const attack = ForjaGolpePessoal.formatGolpePessoalWeaponAttack(
+      build,
+      { name, attackBonus: String(attackBonus), damage: String(damage), critical: String(critical), damageType: String(damageType), range: String(range) },
+      catalog.effects,
+      catalog.legacyKeys
+    );
+    if (!attack) continue;
+    state.customAttacks.push({
+      id: generatedPrefix + encodeURIComponent(weapon.entryId),
+      source: 'golpe-pessoal',
+      progressionIndex: index,
+      weaponEntryId: weapon.entryId,
+      nome: attack.name,
+      ataque: attack.attackBonus,
+      dano: attack.damage,
+      critico: attack.critical,
+      tipoDano: attack.damageType,
+      alcance: attack.range,
+    });
+  }
+}
+
+function getGolpePessoalAttackOptions(): any[] {
+  const weapons = progressionGolpePessoalWeapons();
+  return (state.progression || []).flatMap((row: any, index: number) => {
+    if (row?.powerId !== 'guerreiro_golpe_pessoal' || !row.golpePessoalBuild) return [];
+    const selected = new Set(row.golpePessoalBuild.weaponEntryIds || []);
+    const available = weapons.filter(weapon => !selected.has(weapon.entryId));
+    return [{
+      progressionIndex: index,
+      label: 'Golpe Pessoal · Nível ' + (index + 1),
+      weapons: available.map(weapon => ({ entryId: weapon.entryId, name: weapon.name }))
+    }];
+  });
+}
+
+function addGolpePessoalWeaponToBuild(index: number, entryId: string): boolean {
+  const row = state.progression?.[index];
+  const build = parseGolpePessoalBuild(row?.golpePessoalBuild);
+  if (row?.powerId !== 'guerreiro_golpe_pessoal' || !build || !entryId) return false;
+  if (!progressionGolpePessoalWeapons().some(weapon => weapon.entryId === entryId)) return false;
+  const weaponEntryIds = Array.isArray(build.weaponEntryIds) ? build.weaponEntryIds : [];
+  if (weaponEntryIds.includes(entryId)) return false;
+  const catalog = DATA.golpePessoal;
+  const limitIndex = Math.max(index, validCharacterLevel(state.identity?.plannedLevel) - 1);
+  build.weaponEntryIds = [...weaponEntryIds, entryId];
+  build.totalCost = ForjaGolpePessoal.calculateGolpePessoalCost(build.effects || [], catalog.effects, catalog.legacyKeys);
+  if (!validateProgressionGolpePessoal(build, index, limitIndex)) return false;
+  row.golpePessoalBuild = build;
+  syncGolpePessoalAttacksForRow(row, index, limitIndex);
+  persistNow();
+  return true;
+}
+
+if (typeof window !== 'undefined') {
+  window['syncGolpePessoalAttacksForRow'] = syncGolpePessoalAttacksForRow;
+  window['getGolpePessoalAttackOptions'] = getGolpePessoalAttackOptions;
+  window['addGolpePessoalWeaponToBuild'] = addGolpePessoalWeaponToBuild;
+}
+
+function renderGolpePessoalBuilder(row: any, index: number, limitIndex = index, previewOnly = false): string {
+  const catalog = DATA.golpePessoal;
+  const effects = catalog?.effects;
+  if (!effects || typeof ForjaGolpePessoal === 'undefined') {
+    return '<p class="golpe-pessoal-error">Catálogo de Golpe Pessoal indisponível.</p>';
+  }
+  const currentValue = row.previewGolpePessoalBuild || (row.powerId === 'guerreiro_golpe_pessoal' ? row.golpePessoalBuild : '');
+  const saved = parseGolpePessoalBuild(currentValue) || {};
+  const weapons = progressionGolpePessoalWeapons();
+  const selectedWeapons = new Set(Array.isArray(saved.weaponEntryIds) ? saved.weaponEntryIds : []);
+  if (!selectedWeapons.size && saved.weapon) {
+    const legacyWeapon = typeof slug === 'function' ? slug(saved.weapon) : String(saved.weapon).toLowerCase().replace(/\s+/g, '_');
+    weapons.forEach(weapon => {
+      const weaponName = typeof slug === 'function' ? slug(weapon.name) : String(weapon.name).toLowerCase().replace(/\s+/g, '_');
+      if (weaponName === legacyWeapon || weapon.item?.id === saved.weapon) selectedWeapons.add(weapon.entryId);
+    });
+  }
+  const selectedWeaponNames = weapons.filter(weapon => selectedWeapons.has(weapon.entryId)).map(weapon => weapon.name);
+  const selectedEffects = Array.isArray(saved.effects) ? saved.effects : [];
+  const effectRows = Object.entries(effects).map(([key, effect]: [string, any]) => {
+    const chosen = selectedEffects.find((item: any) => item.effectName === key);
+    const repeats = Math.max(1, Number(chosen?.repeats) || 1);
+    const choices = Array.isArray(chosen?.choices) ? chosen.choices : [];
+    const costLabel = key === 'CONJURADOR' ? 'Custo da magia +1 PM' : ((Number(effect.cost) > 0 ? '+' : '') + effect.cost + ' PM');
+    let choiceFields = '';
+    if (key === 'CONJURADOR') {
+      choiceFields = '<div class="golpe-pessoal-effect-options" data-gp-options="' + key + '" ' + (chosen ? '' : 'hidden') + '>'
+        + '<label class="golpe-pessoal-field"><span>Magia de 1º ou 2º círculo</span><input data-gp-choice="' + key + '" value="' + esc(choices[0] || '') + '" placeholder="Nome da magia"></label>'
+        + '<label class="golpe-pessoal-field"><span>Custo da magia em PM</span><input type="number" min="0" step="1" data-gp-spell-cost value="' + esc(String(chosen?.costOverride ?? '')) + '"></label>'
+        + '<label class="golpe-pessoal-field"><span>Atributo-chave</span><select data-gp-attribute><option value="">Escolha</option>' + [['int','Inteligência'],['sab','Sabedoria'],['car','Carisma']].map(([id,name]) => '<option value="' + id + '" ' + (choices[1] === id ? 'selected' : '') + '>' + name + '</option>').join('') + '</select></label>'
+        + '</div>';
+    } else if (effect.requiresChoice) {
+      const options = key === 'ELEMENTAL' ? catalog.elementalTypes || [] : [];
+      choiceFields = '<div class="golpe-pessoal-effect-options" data-gp-options="' + key + '" ' + (chosen ? '' : 'hidden') + '>'
+        + (options.length
+          ? '<label class="golpe-pessoal-field"><span>Tipos elementais (separe por vírgula para repetições)</span><input data-gp-choice="' + key + '" value="' + esc(choices.join(', ')) + '" placeholder="' + esc(options.join(', ')) + '"></label>'
+          : '<label class="golpe-pessoal-field"><span>Escolha</span><input data-gp-choice="' + key + '" value="' + esc(choices.join(', ')) + '"></label>')
+        + '</div>';
+    }
+    return '<details class="golpe-pessoal-effect"><summary><label><input type="checkbox" data-gp-effect="' + key + '" ' + (chosen ? 'checked' : '') + '> <strong>' + esc(effect.name) + '</strong> <span>' + esc(costLabel) + (effect.canRepeat ? ' · repetível' : '') + '</span></label></summary>'
+      + '<p>' + esc(effect.description || '') + '</p>'
+      + '<div class="golpe-pessoal-effect-config">'
+      + (effect.canRepeat || effect.maxRepeats ? '<label class="golpe-pessoal-field"><span>Quantidade</span><input type="number" min="1" max="' + esc(String(effect.maxRepeats || 20)) + '" step="1" data-gp-repeats="' + key + '" value="' + repeats + '" ' + (chosen ? '' : 'disabled') + '></label>' : '')
+      + choiceFields
+      + '</div></details>';
+  }).join('');
+  const choice = currentValue;
+  const validation = validateProgressionGolpePessoal(choice, index, limitIndex);
+  const cost = choice && parseGolpePessoalBuild(choice)
+    ? ForjaGolpePessoal.calculateGolpePessoalCost(parseGolpePessoalBuild(choice).effects || [], effects, catalog.legacyKeys)
+    : 0;
+  const weaponRows = weapons.map(weapon => {
+    const selected = selectedWeapons.has(weapon.entryId);
+    const damage = weapon.item?.arma?.dano?.principal || weapon.item?.arma?.dano || 'Dano conforme a arma';
+    const critical = typeof formatWeaponCritical === 'function'
+      ? formatWeaponCritical(weapon.item?.arma?.critico)
+      : weapon.item?.arma?.critico?.margem || '—';
+    return '<label class="golpe-pessoal-weapon' + (selected ? ' is-selected' : '') + '"><input type="checkbox" data-gp-weapon="' + esc(weapon.entryId) + '" ' + (selected ? 'checked' : '') + '><span><strong>' + esc(weapon.name) + '</strong><small>' + esc(String(damage)) + ' · ' + esc(String(critical)) + '</small></span></label>';
+  }).join('');
+  const weaponSummary = selectedWeaponNames.length
+    ? selectedWeaponNames.join(', ')
+    : 'Nenhuma arma selecionada';
+  return '<section class="golpe-pessoal-builder">'
+    + '<h5>Golpe Pessoal</h5>'
+    + '<p class="golpe-pessoal-summary">' + esc(weaponSummary) + '</p>'
+    + '<p class="golpe-pessoal-cost">Custo: ' + cost + ' PM · limite neste nível: ' + (limitIndex + 1) + ' PM</p>'
+    + '<p class="golpe-pessoal-error"' + (validation ? ' hidden' : '') + '>Escolha ao menos uma arma e efeitos cujo custo total esteja entre 1 PM e o limite deste nível.</p>'
+    + '<button type="button" class="button" data-action="open-gp-dialog" data-index="' + index + '">Configurar armas e efeitos</button>'
+    + '<dialog class="golpe-pessoal-dialog" data-gp-builder data-index="' + index + '" data-limit-index="' + limitIndex + '" data-preview-only="' + String(previewOnly) + '">'
+    + '<div class="golpe-pessoal-dialog-content">'
+    + '<header class="golpe-pessoal-dialog-header"><div><h5>Configurar Golpe Pessoal</h5><p>Escolha as armas da ficha e aplique os mesmos efeitos a cada ataque especial.</p></div><button type="button" class="button small" data-action="close-gp-dialog" aria-label="Concluir configuração">Concluir</button></header>'
+    + '<div class="golpe-pessoal-dialog-main"><section class="golpe-pessoal-dialog-section golpe-pessoal-dialog-weapons"><h6>Armas da mochila</h6><div class="golpe-pessoal-weapons">' + (weaponRows || '<p class="golpe-pessoal-error">Nenhuma arma disponível no inventário.</p>') + '</div></section>'
+    + '<section class="golpe-pessoal-dialog-section golpe-pessoal-dialog-effects"><h6>Efeitos do Golpe Pessoal</h6><div class="golpe-pessoal-effects">' + effectRows + '</div></section></div>'
+    + '<footer class="golpe-pessoal-dialog-footer"><p class="golpe-pessoal-cost" data-gp-cost>Custo: ' + cost + ' PM · limite neste nível: ' + (limitIndex + 1) + ' PM</p>'
+    + '<p class="golpe-pessoal-error" data-gp-error' + (validation ? ' hidden' : '') + '>Escolha ao menos uma arma e efeitos cujo custo total esteja entre 1 PM e o limite deste nível.</p></footer>'
+    + '</div></dialog></section>';
+}
+
+function renderGolpePessoalReviewScreen(row: any, ownerIndex: number, limitIndex: number): string {
+  const build = parseGolpePessoalBuild(row?.previewGolpePessoalBuild || row?.golpePessoalBuild);
+  const catalog = DATA.golpePessoal;
+  const cost = build
+    ? ForjaGolpePessoal.calculateGolpePessoalCost(build.effects || [], catalog.effects, catalog.legacyKeys)
+    : 0;
+  const attack = build
+    ? ForjaGolpePessoal.formatGolpePessoalDescription(build, catalog.effects, catalog.legacyKeys)
+    : 'Ainda não há uma configuração salva.';
+  return '<section class="golpe-pessoal-review-screen">'
+    + '<header><div><h3>Reconfigurar Golpe Pessoal</h3><p>Você pode alterar as armas e os efeitos do seu golpe antes de concluir este nível.</p></div>'
+    + '<strong>Limite do nível ' + (limitIndex + 1) + ': ' + (limitIndex + 1) + ' PM</strong></header>'
+    + '<p class="golpe-pessoal-review-summary">' + esc(attack) + ' · custo atual: ' + cost + ' PM</p>'
+    + renderGolpePessoalBuilder(row, ownerIndex, limitIndex, true)
+    + '</section>';
+}
+
+function updateGolpePessoalPreview(target: HTMLElement): void {
+  const builder = target.closest<HTMLElement>('[data-gp-builder]');
+  if (!builder) return;
+  const index = Number(builder.dataset.index);
+  const limitIndex = Number(builder.dataset.limitIndex ?? index);
+  const row = state.progression[index];
+  if (!row) return;
+
+  const weaponEntryIds = Array.from(builder.querySelectorAll<HTMLInputElement>('[data-gp-weapon]:checked'))
+    .map(input => input.dataset.gpWeapon || '')
+    .filter(Boolean);
+  const effects = Array.from(builder.querySelectorAll<HTMLInputElement>('[data-gp-effect]:checked')).map(input => {
+    const key = input.dataset.gpEffect || '';
+    const effect: any = { effectName: key };
+    const repeats = builder.querySelector<HTMLInputElement>('[data-gp-repeats="' + key + '"]');
+    if (repeats) effect.repeats = Number(repeats.value) || 1;
+    if (key === 'CONJURADOR') {
+      const spell = builder.querySelector<HTMLInputElement>('[data-gp-choice="' + key + '"]')?.value.trim() || '';
+      const attribute = builder.querySelector<HTMLSelectElement>('[data-gp-attribute]')?.value || '';
+      effect.choices = [spell, attribute];
+      const spellCost = builder.querySelector<HTMLInputElement>('[data-gp-spell-cost]')?.value;
+      effect.costOverride = spellCost === '' ? -1 : Number(spellCost);
+    } else {
+      const choices = builder.querySelector<HTMLInputElement>('[data-gp-choice="' + key + '"]')?.value || '';
+      if (choices.trim()) {
+        const selectedChoices = choices.split(',').map(value => value.trim()).filter(Boolean);
+        effect.choices = key === 'ELEMENTAL' && selectedChoices.length === 1 && effect.repeats > 1
+          ? Array.from({ length: effect.repeats }, () => selectedChoices[0])
+          : selectedChoices;
+      }
+    }
+    return effect;
+  });
+  const build: any = {
+    ...(parseGolpePessoalBuild(row.previewGolpePessoalBuild || row.golpePessoalBuild) || {}),
+    weaponEntryIds,
+    effects
+  };
+  delete build.weapon;
+  delete build.attackBonus;
+  delete build.damage;
+  delete build.damageBonus;
+  delete build.critical;
+  delete build.damageType;
+  delete build.range;
+  const isConfirmedPower = builder.dataset.previewOnly !== 'true' && row.powerId === 'guerreiro_golpe_pessoal'
+    && (!row.previewPowerId || row.previewPowerId === row.powerId);
+  if (isConfirmedPower) {
+    row.golpePessoalBuild = build;
+    if (row.previewPowerId === row.powerId) row.previewGolpePessoalBuild = build;
+    else delete row.previewGolpePessoalBuild;
+  } else {
+    row.previewGolpePessoalBuild = build;
+  }
+
+  builder.querySelectorAll<HTMLInputElement>('[data-gp-effect]').forEach(input => {
+    const key = input.dataset.gpEffect || '';
+    const options = builder.querySelector<HTMLElement>('[data-gp-options="' + key + '"]');
+    if (options) options.hidden = !input.checked;
+    const repeats = builder.querySelector<HTMLInputElement>('[data-gp-repeats="' + key + '"]');
+    if (repeats) repeats.disabled = !input.checked;
+    if (input.checked) input.closest('details')?.setAttribute('open', '');
+  });
+  builder.querySelectorAll<HTMLInputElement>('[data-gp-weapon]').forEach(input => {
+    input.closest('.golpe-pessoal-weapon')?.classList.toggle('is-selected', input.checked);
+  });
+
+  const catalog = DATA.golpePessoal;
+  const cost = ForjaGolpePessoal.calculateGolpePessoalCost(effects, catalog.effects, catalog.legacyKeys);
+  build.totalCost = cost;
+  const valid = validateProgressionGolpePessoal(build, index, limitIndex);
+  if (isConfirmedPower) syncGolpePessoalAttacksForRow(row, index, limitIndex);
+  const summary=builder.closest('.golpe-pessoal-builder')?.querySelector<HTMLElement>('.golpe-pessoal-summary');
+  if(summary){
+    const selectedNames=progressionGolpePessoalWeapons().filter(weapon=>weaponEntryIds.includes(weapon.entryId)).map(weapon=>weapon.name);
+    summary.textContent=selectedNames.length?selectedNames.join(', '):'Nenhuma arma selecionada';
+  }
+  const compactCost=builder.closest('.golpe-pessoal-builder')?.querySelector<HTMLElement>('.golpe-pessoal-cost:not([data-gp-cost])');
+  if(compactCost)compactCost.textContent='Custo: '+cost+' PM · limite neste nível: '+(limitIndex+1)+' PM';
+  const compactError=builder.closest('.golpe-pessoal-builder')?.querySelector<HTMLElement>('.golpe-pessoal-error:not([data-gp-error])');
+  if(compactError)compactError.hidden=valid;
+  const costLabel = builder.querySelector<HTMLElement>('[data-gp-cost]');
+  if (costLabel) costLabel.textContent = 'Custo: ' + cost + ' PM · limite neste nível: ' + (limitIndex + 1) + ' PM';
+  const errorLabel = builder.querySelector<HTMLElement>('[data-gp-error]');
+  if (errorLabel) errorLabel.hidden = valid;
+  syncProgressionFooter();
+}
+
+document.addEventListener('click', event => {
+  const target=event.target as HTMLElement | null;
+  const openButton=target?.closest?.('[data-action="open-gp-dialog"]') as HTMLElement | null;
+  if(openButton){
+    const index=Number(openButton.dataset.index);
+    const dialog=document.querySelector<HTMLDialogElement>('[data-gp-builder][data-index="'+index+'"]');
+    if(dialog&&!dialog.open){
+      if(typeof dialog.showModal==='function')dialog.showModal();
+      else dialog.setAttribute('open','');
+    }
+    return;
+  }
+  const closeButton=target?.closest?.('[data-action="close-gp-dialog"]');
+  if(closeButton){
+    const dialog=(closeButton as HTMLElement).closest('dialog');
+    if(dialog?.open){
+      if(typeof dialog['close']==='function')dialog['close']();
+      else dialog.removeAttribute('open');
+    }
+  }
+});
+
+document.addEventListener('input', event => {
+  const target = event.target;
+  if (target instanceof HTMLElement && target.closest('[data-gp-builder]')) {
+    updateGolpePessoalPreview(target);
+  }
+});
+
+document.addEventListener('change', event => {
+  const target = event.target;
+  if (target instanceof HTMLElement && target.closest('[data-gp-builder]')) {
+    updateGolpePessoalPreview(target);
+  }
+});
 
 function renderClassPowerBrowser(row: any, index: number, cls: any) {
   const isCosmoSlot = index === 0 && typeof hasCosmopolita === 'function' && hasCosmopolita();
@@ -186,8 +563,8 @@ function renderClassPowerBrowser(row: any, index: number, cls: any) {
     distinctions = typeof progressionDistinctionOptions === 'function' ? progressionDistinctionOptions(index) : [];
   }
 
-  const allPowers = [...powers, ...racial, ...general, ...distinctions].sort((a: any, b: any) => a.nome.localeCompare(b.nome, 'pt-BR'));
-  const classPowersWithDistinctions = [...powers, ...distinctions].sort((a: any, b: any) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const allPowers = [...powers, ...racial, ...general, ...distinctions];
+  const classPowersWithDistinctions = [...powers, ...distinctions];
   const specificClassId = source.startsWith('class:') ? source.slice(6) : (source === 'class' ? row.classId : '');
 
   let sourceEntries: any[] = [];
@@ -227,25 +604,26 @@ function renderClassPowerBrowser(row: any, index: number, cls: any) {
     return classProgressionEligibility(power, index);
   };
 
-  // Filtra poderes já adquiridos na progressão OU adiantados pela Origem Futura Lenda
-  const searchQuery = (row.powerSearchQuery || '').trim().toLowerCase();
-  const entries = sourceEntries
+  const searchQuery = String(row.powerSearchQuery || '').trim().toLowerCase();
+  const matchingSourceEntries = sourceEntries
+    .filter((power: any) => {
+      if (!searchQuery) return true;
+      const name = String(power.nome || '').toLowerCase();
+      if (name.includes(searchQuery)) return true;
+      if (isRelated) {
+        const desc = String(power.descricao || '').toLowerCase();
+        const pre = String(power.preRequisitosTexto || power.prerequisitesText || '').toLowerCase();
+        return desc.includes(searchQuery) || pre.includes(searchQuery);
+      }
+      return false;
+    })
+    .sort((a: any, b: any) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const entries = matchingSourceEntries
     .filter((power: any) => !isPowerAlreadyAcquiredInCharacter(power, index, row.powerId))
     .map((power: any) => ({ power, verdict: eligibility(power) }))
     .filter((entry: any) => status === 'all' || (status === 'available' ? entry.verdict.ok : !entry.verdict.ok));
 
-  const matchingEntries = searchQuery
-    ? entries.filter((entry: any) => {
-        const name = entry.power.nome.toLowerCase();
-        if (name.includes(searchQuery)) return true;
-        if (isRelated) {
-          const desc = (entry.power.descricao || '').toLowerCase();
-          const pre = (entry.power.preRequisitosTexto || entry.power.prerequisitesText || '').toLowerCase();
-          return desc.includes(searchQuery) || pre.includes(searchQuery);
-        }
-        return false;
-      })
-    : entries;
+  const matchingEntries = entries;
 
   const candidate = progressionPowerById(row.previewPowerId || row.powerId);
   const candidateMatches = candidate && (
@@ -282,7 +660,7 @@ function renderClassPowerBrowser(row: any, index: number, cls: any) {
       }
     }
     const hideStyle = isMatch ? '' : 'display:none;';
-    return '<button type="button" class="power-row ' + (lockedList ? 'locked ' : '') + (active ? 'selected ' : '') + (chosen ? 'chosen ' : '') + (isDist ? 'is-distinction-power ' : '') + '" style="' + hideStyle + '" aria-pressed="' + active + '" data-action="class-power-preview" data-index="' + index + '" data-power-id="' + esc(power.id) + '" data-power-name="' + esc(power.nome.toLowerCase()) + '" data-power-desc="' + esc(power.descricao || '') + '" data-power-pre="' + esc(power.preRequisitosTexto || '') + '"' + titleAttr + '><strong style="display:inline-flex;align-items:center;gap:6px;width:100%">' + (isDist ? distIconSvg : '') + '<span>' + esc(power.nome) + '</span>' + pendingTag + '</strong></button>';
+    return '<button type="button" class="power-row ' + (lockedList ? 'locked ' : '') + (active ? 'selected ' : '') + (chosen ? 'chosen ' : '') + (isDist ? 'is-distinction-power ' : '') + '" style="' + hideStyle + '" aria-pressed="' + active + '" data-action="class-power-preview" data-index="' + index + '" data-power-id="' + esc(power.id) + '" data-power-name="' + esc(power.nome.toLowerCase()) + '" data-power-desc="' + esc(String(power.descricao || '').toLowerCase()) + '" data-power-pre="' + esc(String(power.preRequisitosTexto || '').split('[')[0].toLowerCase()) + '"' + titleAttr + '><strong style="display:inline-flex;align-items:center;gap:6px;width:100%">' + (isDist ? distIconSvg : '') + '<span>' + esc(power.nome) + '</span>' + pendingTag + '</strong></button>';
   }).join('');
 
   const verdict = preview ? eligibility(preview) : { ok: false, reasons: [] };
@@ -317,7 +695,7 @@ function renderClassPowerBrowser(row: any, index: number, cls: any) {
       '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>' +
       '<span>Filtros' + (hasActiveFilters ? ' •' : '') + '</span>' +
     '</button>' +
-    '<input class="input search power-search-input" data-action="progression-power-search" data-index="' + index + '" placeholder="' + esc(searchPlaceholder) + '" value="' + esc(row.powerSearchQuery || '') + '" autocomplete="off" spellcheck="false" style="margin-bottom:0;flex:1;">' +
+    '<input class="input search power-search-input" data-action="progression-power-search" data-index="' + index + '" value="' + esc(searchQuery) + '" placeholder="' + esc(searchPlaceholder) + '" autocomplete="off" spellcheck="false" style="margin-bottom:0;flex:1;">' +
     '<button type="button" class="power-search-mode-btn ' + (isRelated ? 'active' : '') + '" data-action="toggle-progression-related-search" data-index="' + index + '" aria-pressed="' + isRelated + '" title="Buscar também dentro da descrição e pré-requisitos dos poderes">' +
       'Pesquisa relativa' +
     '</button>' +

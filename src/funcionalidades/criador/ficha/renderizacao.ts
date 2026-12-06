@@ -781,7 +781,6 @@ function openEditAttacksModal(){
           <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
             <div style="display:flex;align-items:center;justify-content:space-between;">
               <h4 style="margin:0;font-size:0.8rem;color:var(--gold2,#e9ad59);text-transform:uppercase;letter-spacing:0.5px;">Ataques Personalizados Livres</h4>
-              <button type="button" class="button small" id="btnAddCustomAttack" style="font-size:0.7rem;padding:3px 8px;">+ Adicionar Ataque</button>
             </div>
             <div id="customAttacksContainer" style="display:flex;flex-direction:column;gap:8px;">
               ${state.customAttacks.map((c: any, idx: number) => `
@@ -1049,20 +1048,6 @@ function openEditAttacksModal(){
     };
 
     modal.querySelector('#btnResetAllAttacksDefault')?.addEventListener('click', handleResetAllToDefault);
-
-    // Adicionar Ataque Customizado
-    modal.querySelector('#btnAddCustomAttack')?.addEventListener('click', () => {
-      state.customAttacks.push({
-        id: 'atk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        nome: 'Novo Ataque',
-        ataque: '+0',
-        dano: '1d6',
-        critico: '20/x2',
-        tipoDano: 'Impacto',
-        alcance: 'Corpo a corpo'
-      });
-      renderModalContent();
-    });
 
     // Excluir Ataque Customizado
     modal.querySelectorAll('.btn-delete-custom-attack').forEach((btn: any) => {

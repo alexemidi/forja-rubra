@@ -20,7 +20,7 @@ document.addEventListener('click',async event=>{
       }
       if(!state.isLevelingUp)state.levelUpBefore=JSON.parse(JSON.stringify(state));
       state.isLevelingUp = true;
-      openLevelClassModal();
+      window.runProgressionTransition('Subindo de nível…', () => openLevelClassModal());
       return;
     }
     if(action==='open-planning'){

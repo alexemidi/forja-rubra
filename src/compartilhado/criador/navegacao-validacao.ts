@@ -1,5 +1,47 @@
 
 
+function runProgressionTransition(message: string, action: () => void): void {
+  const loader = document.createElement('div');
+  loader.id = 'progression-transition-loader';
+  loader.className = 'progression-transition-loader';
+  loader.setAttribute('role', 'status');
+  loader.setAttribute('aria-live', 'polite');
+
+  const eye = document.createElement('div');
+  eye.className = 'forja-loading-eye';
+  eye.setAttribute('aria-hidden', 'true');
+
+  const text = document.createElement('p');
+  text.append(document.createTextNode(message));
+  const detail = document.createElement('small');
+  detail.textContent = 'Carregando destino…';
+  text.append(detail);
+
+  loader.append(eye, text);
+  document.body.append(loader);
+
+  if (typeof window.requestAnimationFrame !== 'function') {
+    try {
+      action();
+    } finally {
+      loader.remove();
+    }
+    return;
+  }
+
+  window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+    try {
+      action();
+    } finally {
+      window.requestAnimationFrame(() => loader.remove());
+    }
+  }));
+}
+
+if (typeof window !== 'undefined') {
+  window.runProgressionTransition = runProgressionTransition;
+}
+
 function invalidateDependentProgressionPowers(fromIndex){
   let invalidated=false;
   for(let i=fromIndex+1; i<state.progression.length; i++){
@@ -13,6 +55,9 @@ function invalidateDependentProgressionPowers(fromIndex){
       row.powerChoice='';
       row.previewPowerId='';
       row.previewPowerChoice='';
+      delete row.golpePessoalBuild;
+      delete row.previewGolpePessoalBuild;
+      if(typeof syncGolpePessoalAttacksForRow==='function')syncGolpePessoalAttacksForRow(row,i);
       invalidated=true;
     }
   }
@@ -86,22 +131,39 @@ document.addEventListener('click',event=>{
     event.preventDefault();
     const idx=Number(button.dataset.index),r=state.progression[idx];
     if(r){
+      const currentInput=document.querySelector('[data-action="progression-power-search"][data-index="'+idx+'"]') as HTMLInputElement | null;
+      const query=currentInput?.value||'';
       r.powerSearchRelated=!r.powerSearchRelated;
       renderStage();
+      const refreshed=document.querySelector('[data-action="progression-power-search"][data-index="'+idx+'"]') as HTMLInputElement | null;
+      if(refreshed){
+        refreshed.value=query;
+        applyProgressionPowerSearch(refreshed);
+      }
     }
     return;
   }
   const index=Number(button.dataset.index),row=state.progression[index];
   if(!row)return;
+  if(button.dataset.action==='progression-navigate-level'){
+    const targetIndex=Number(button.dataset.targetIndex);
+    if(Number.isInteger(targetIndex)&&targetIndex>=0&&targetIndex<state.progression.length){
+      setProgressionEditingIndex(targetIndex);
+      state.progressionCollapsedIndex=-1;
+      renderStage();
+      document.querySelector('[data-progression-level="'+targetIndex+'"]')?.scrollIntoView({behavior:'auto',block:'start'});
+    }
+    return;
+  }
   if(button.dataset.action==='progression-open-level'){
     const closing=progressionActivePowerIndex()===index&&Number(state.progressionCollapsedIndex)!==index;
     setProgressionEditingIndex(index);
     state.progressionCollapsedIndex=closing?index:-1;
     renderStage();
-    setTimeout(()=>document.querySelectorAll('.progression-level-row')[index]?.scrollIntoView({behavior:'smooth',block:'start'}),30);
+    document.querySelectorAll('.progression-level-row')[index]?.scrollIntoView({behavior:'auto',block:'start'});
   }else if(button.dataset.action==='progression-filter'){
     const f=String(button.dataset.filter||'');
-    row.powerSearchQuery='';
+    delete row.powerSearchQuery;
     const searchInput=document.querySelector('[data-action="progression-power-search"][data-index="'+index+'"]') as HTMLInputElement | null;
     if(searchInput)searchInput.value='';
     if(f==='all'){
@@ -166,6 +228,9 @@ document.addEventListener('click',event=>{
     row.powerId='';
     row.powerChoice='';
     row.previewPowerChoice='';
+    delete row.golpePessoalBuild;
+    delete row.previewGolpePessoalBuild;
+    if(typeof syncGolpePessoalAttacksForRow==='function')syncGolpePessoalAttacksForRow(row,index);
     if(index===0&&typeof hasCosmopolita==='function'&&hasCosmopolita()){
       if(state.powers) state.powers.cosmopolitaPower='';
     }
@@ -182,35 +247,63 @@ document.addEventListener('input',event=>{
   if(!input)return;
   const index=Number(input.dataset.index),row=state?.progression?.[index];
   if(!row)return;
-  row.powerSearchQuery=input.value;
+  const previousQuery=String(row.powerSearchQuery||'').trim().toLowerCase();
   const q=input.value.trim().toLowerCase();
+  const hadAllFilters=row.powerSourceFilter==='all'&&row.powerCategoryFilter==='all'&&row.powerStatusFilter==='all';
+  row.powerSearchQuery=q;
 
   // Quando o usuário usar o campo de busca, desliga o filtro de classe/categoria e busca em todos os poderes
   if(q && (row.powerSourceFilter !== 'all' || row.powerCategoryFilter !== 'all' || row.powerStatusFilter !== 'all')){
     row.powerSourceFilter = 'all';
     row.powerCategoryFilter = 'all';
     row.powerStatusFilter = 'all';
-    const cursorPos = input.selectionStart ?? q.length;
-    renderStage();
-    const refreshed = document.querySelector('[data-action="progression-power-search"][data-index="' + index + '"]');
+  }
+
+  const list=document.querySelector('[data-progression-power-list="' + index + '"]');
+  if(hadAllFilters&&q.startsWith(previousQuery)&&list){
+    applyProgressionPowerSearch(input);
+    return;
+  }
+
+  const cursorPos = input.selectionStart ?? q.length;
+  const browser=list?.closest('.class-power-browser');
+  const level=browser?.closest('.progression-level-row');
+  const cls=classById(row.classId);
+  if(browser&&level&&cls&&typeof renderClassPowerBrowser==='function'){
+    const listScroll=list.scrollTop;
+    const replacement=document.createElement('div');
+    replacement.innerHTML=renderClassPowerBrowser(row,index,cls);
+    const newBrowser=replacement.querySelector('.class-power-browser');
+    const newDrawer=replacement.querySelector('.power-filters-drawer');
+    const oldDrawer=level.querySelector('.power-filters-drawer');
+    if(newBrowser)browser.replaceWith(newBrowser);
+    if(newDrawer&&oldDrawer)oldDrawer.replaceWith(newDrawer);
+    const refreshed = level.querySelector('[data-action="progression-power-search"][data-index="' + index + '"]');
+    const refreshedList=level.querySelector('[data-progression-power-list="' + index + '"]');
+    if(refreshedList)refreshedList.scrollTop=listScroll;
     if(refreshed && typeof refreshed['focus'] === 'function'){
       refreshed['focus']();
       try { refreshed['setSelectionRange'](cursorPos, cursorPos); } catch(e){}
     }
     return;
   }
-
+  renderStage();
+});
+function applyProgressionPowerSearch(input){
+  const index=Number(input.dataset.index),row=state?.progression?.[index];
+  if(!row)return;
+  const q=String(input.value||'').trim().toLowerCase();
   const list=document.querySelector('[data-progression-power-list="' + index + '"]');
   if(!list)return;
   const buttons=list.querySelectorAll('.power-row');
   let visibleCount=0;
   const isRel = Boolean(row.powerSearchRelated);
   buttons.forEach(btn=>{
-    const name=(btn['dataset']?.powerName||btn.textContent||'').toLowerCase();
-    const desc=(btn['dataset']?.powerDesc||'').toLowerCase();
-    const pre=(btn['dataset']?.powerPre||'').toLowerCase();
-    const match=!q||name.includes(q)||(isRel&&(desc.includes(q)||pre.includes(q)));
-    if(btn['style']) btn['style'].display=match?'':'none';
+    const data=btn['dataset'];
+    const name=data?.powerName||btn.textContent||'';
+    const match=!q||name.includes(q)||(isRel&&((data?.powerDesc||'').includes(q)||(data?.powerPre||'').includes(q)));
+    const display=match?'':'none';
+    if(btn['style']&&btn['style'].display!==display) btn['style'].display=display;
     if(match)visibleCount++;
   });
   let emptyMsg=list.querySelector('.progression-power-empty-msg');
@@ -220,34 +313,17 @@ document.addEventListener('input',event=>{
     emptyMsg.textContent='Nenhum poder corresponde aos filtros ou à busca.';
     list.appendChild(emptyMsg);
   }
-  if(emptyMsg['style']) emptyMsg['style'].display=(visibleCount===0&&buttons.length>0)?'':'none';
-});
+  const emptyDisplay=(visibleCount===0&&buttons.length>0)?'':'none';
+  if(emptyMsg['style']&&emptyMsg['style'].display!==emptyDisplay) emptyMsg['style'].display=emptyDisplay;
+}
 document.addEventListener('search',event=>{
   const target = event.target;
   const input = target && typeof target['closest'] === 'function' ? target['closest']('[data-action="progression-power-search"]') : null;
   if(!input)return;
   const index=Number(input.dataset.index),row=state?.progression?.[index];
   if(!row)return;
-  row.powerSearchQuery=input.value;
-  const q=input.value.trim().toLowerCase();
-  const list=document.querySelector('[data-progression-power-list="' + index + '"]');
-  if(!list)return;
-  const buttons=list.querySelectorAll('.power-row');
-  let visibleCount=0;
-  buttons.forEach(btn=>{
-    const name=(btn['dataset']?.powerName||btn.textContent||'').toLowerCase();
-    const match=!q||name.includes(q);
-    if(btn['style']) btn['style'].display=match?'':'none';
-    if(match)visibleCount++;
-  });
-  let emptyMsg=list.querySelector('.progression-power-empty-msg');
-  if(!emptyMsg){
-    emptyMsg=document.createElement('div');
-    emptyMsg.className='empty progression-power-empty-msg';
-    emptyMsg.textContent='Nenhum poder corresponde aos filtros ou à busca.';
-    list.appendChild(emptyMsg);
-  }
-  if(emptyMsg['style']) emptyMsg['style'].display=(visibleCount===0&&buttons.length>0)?'':'none';
+  delete row.powerSearchQuery;
+  applyProgressionPowerSearch(input);
 });
 document.addEventListener('keydown',event=>{
   if(!['ArrowDown','ArrowUp'].includes(event.key))return;
@@ -304,14 +380,34 @@ document.addEventListener('click',event=>{
         const row=state.progression[prevIndex];
         if(row){row.previewPowerId='';row.previewPowerChoice=''}
         renderStage();
-        setTimeout(()=>document.querySelector('[data-progression-level="'+prevIndex+'"]')?.scrollIntoView({behavior:'smooth',block:'start'}),40);
+        document.querySelector('[data-progression-level="'+prevIndex+'"]')?.scrollIntoView({behavior:'auto',block:'start'});
       }
       return;
     }
     const nextBtn=event.target.closest?.('#stepNextButton,[data-action="progression-next-level"]');
     if(nextBtn){
       event.preventDefault();event.stopImmediatePropagation();
+      runProgressionTransition('Confirmando escolha…', () => {
       const active=progressionActivePowerIndex(),row=state.progression[active];
+      const golpePessoalReview=typeof progressionGolpePessoalReview==='function'?progressionGolpePessoalReview(active):null;
+      if(golpePessoalReview){
+        const ownerRow=golpePessoalReview.row;
+        const build=parseGolpePessoalBuild(ownerRow.previewGolpePessoalBuild||ownerRow.golpePessoalBuild);
+        if(!build||!validateProgressionGolpePessoal(build,golpePessoalReview.ownerIndex,active)){
+          toast('Configure um Golpe Pessoal válido antes de confirmar este nível.','warning');
+          return;
+        }
+        const catalog=DATA.golpePessoal;
+        build.totalCost=ForjaGolpePessoal.calculateGolpePessoalCost(build.effects||[],catalog.effects,catalog.legacyKeys);
+        ownerRow.golpePessoalBuild=build;
+        delete ownerRow.previewGolpePessoalBuild;
+        state.golpePessoalReviewedLevel=active+1;
+        if(typeof syncGolpePessoalAttacksForRow==='function')syncGolpePessoalAttacksForRow(ownerRow,golpePessoalReview.ownerIndex,active);
+        persistNow();
+        renderStage();
+        toast('Golpe Pessoal atualizado para o limite de '+(active+1)+' PM.');
+        return;
+      }
       const cls=classById(row?.classId);
       const level=classLevelAt(active,row?.classId);
       const hasSlot=Boolean(cls && powerSlotAt(cls,level));
@@ -328,16 +424,25 @@ document.addEventListener('click',event=>{
           return;
         }
         const isChoicePower = ['classe_aumento_de_atributo','arcanista_familiar','arcanista_familiar_aprimorado','geral:proficiencia','proficiencia'].includes(candidate.id) || candidate.originalId === 'proficiencia';
+        if(candidate.id==='guerreiro_golpe_pessoal'&&!validateProgressionGolpePessoal(row.previewGolpePessoalBuild,active)){
+          toast('Configure um Golpe Pessoal válido antes de confirmar.','warning');
+          return;
+        }
         if(isChoicePower&&!row.previewPowerChoice){
           toast(candidate.id.includes('proficiencia') || candidate.originalId === 'proficiencia' ? 'Escolha a proficiência desejada para continuar.' : 'Escolha qual atributo deseja aumentar neste nível.','warning');
           return;
         }
-        const current=document.querySelector('[data-progression-level="'+active+'"]');
-        current?.classList.add('is-leaving');
-        nextBtn.disabled=true;
-        setTimeout(()=>{
+        {
           row.powerId=candidate.id;
           row.powerChoice=isChoicePower?row.previewPowerChoice:'';
+          if(candidate.id==='guerreiro_golpe_pessoal'){
+            row.golpePessoalBuild=row.previewGolpePessoalBuild;
+            if(typeof syncGolpePessoalAttacksForRow==='function')syncGolpePessoalAttacksForRow(row,active);
+          }else{
+            delete row.golpePessoalBuild;
+            if(typeof syncGolpePessoalAttacksForRow==='function')syncGolpePessoalAttacksForRow(row,active);
+          }
+          delete row.previewGolpePessoalBuild;
           row.previewPowerId='';
           if(active===0&&typeof hasCosmopolita==='function'&&hasCosmopolita()){
             if(state.powers) state.powers.cosmopolitaPower=candidate.id;
@@ -376,20 +481,20 @@ document.addEventListener('click',event=>{
             if(nextPending === 4){
               state.returnToProgressionAfterSkill = true;
               state.step = 4;
-              renderStage();window.scrollTo?.({top:0,behavior:'smooth'});
-              document.getElementById('skill-int')?.scrollIntoView?.({behavior:'smooth',block:'center'});
+              renderStage();window.scrollTo?.({top:0,behavior:'auto'});
+              document.getElementById('skill-int')?.scrollIntoView?.({behavior:'auto',block:'center'});
               toast('Poder confirmado! Escolha a nova perícia recebida pelo aumento de Inteligência.');
               return;
             }
             if(nextPending === 5){
               state.step = 5;
-              renderStage();window.scrollTo?.({top:0,behavior:'smooth'});
+              renderStage();window.scrollTo?.({top:0,behavior:'auto'});
               toast('Poder confirmado! Escolha o poder concedido da divindade.');
               return;
             }
             if(nextPending === 6){
               state.step = 6;
-              renderStage();window.scrollTo?.({top:0,behavior:'smooth'});
+              renderStage();window.scrollTo?.({top:0,behavior:'auto'});
               toast('Poder confirmado! Conclua a escolha de poderes.');
               return;
             }
@@ -405,8 +510,8 @@ document.addEventListener('click',event=>{
                   if(inc){savedSpells.activeGroup=inc.id;savedSpells.view='available'}
                 }
               }
-              renderStage();window.scrollTo?.({top:0,behavior:'smooth'});
-              document.getElementById('spellGrimoire')?.scrollIntoView?.({behavior:'smooth',block:'start'});
+              renderStage();window.scrollTo?.({top:0,behavior:'auto'});
+              document.getElementById('spellGrimoire')?.scrollIntoView?.({behavior:'auto',block:'start'});
               toast('Poder confirmado! Escolha a nova magia recebida no Grimório.');
               return;
             }
@@ -418,15 +523,34 @@ document.addEventListener('click',event=>{
                 arsenalState().choiceIndex = targetIdx;
               }
               arsenalState().complete = false;
-              renderStage();window.scrollTo?.({top:0,behavior:'smooth'});
+              renderStage();window.scrollTo?.({top:0,behavior:'auto'});
               toast('Poder confirmado! Escolha o item concedido pelo novo nível.');
               return;
             }
             if(nextPending === 9){
               state.step = 9;
-              renderStage();window.scrollTo?.({top:0,behavior:'smooth'});
+              renderStage();window.scrollTo?.({top:0,behavior:'auto'});
               toast('Poder confirmado! Configure seu novo parceiro.');
               return;
+            }
+            if(state.isPlanningMode){
+              const nextPlanningIndex=typeof ForjaPlanejamento!=='undefined'&&typeof ForjaPlanejamento.obterProximoIndicePoderPendente==='function'
+                ?ForjaPlanejamento.obterProximoIndicePoderPendente(
+                  state,
+                  active,
+                  (entry,index)=>Boolean(powerSlotAt(classById(entry.classId),classLevelAt(index,entry.classId)))
+                )
+                :null;
+              if(nextPlanningIndex!==null){
+                setProgressionEditingIndex(nextPlanningIndex);
+                state.progressionCollapsedIndex=-1;
+                persistNow();
+                renderStage();
+                window.scrollTo?.({top:0,behavior:'auto'});
+                document.querySelector('[data-progression-level="'+nextPlanningIndex+'"]')?.scrollIntoView?.({behavior:'auto',block:'start'});
+                toast('Poder confirmado para o nível '+(active+1)+'. Continue escolhendo os poderes do planejamento.');
+                return;
+              }
             }
             if(typeof finishCharacterCreation==='function') finishCharacterCreation();
             else {
@@ -451,8 +575,8 @@ document.addEventListener('click',event=>{
           if(missingSkills.length>0){
             state.returnToProgressionAfterSkill=true;
             state.step=4;
-            renderStage();window.scrollTo?.({top:0,behavior:'smooth'});
-            document.getElementById('skill-int')?.scrollIntoView?.({behavior:'smooth',block:'center'});
+            renderStage();window.scrollTo?.({top:0,behavior:'auto'});
+            document.getElementById('skill-int')?.scrollIntoView?.({behavior:'auto',block:'center'});
             toast('Poder confirmado! Escolha a nova perícia recebida pelo aumento de Inteligência.');
             return;
           }
@@ -467,8 +591,8 @@ document.addEventListener('click',event=>{
                 if(inc){savedSpells.activeGroup=inc.id;savedSpells.view='available'}
               }
             }
-            renderStage();window.scrollTo?.({top:0,behavior:'smooth'});
-            document.getElementById('spellGrimoire')?.scrollIntoView?.({behavior:'smooth',block:'start'});
+            renderStage();window.scrollTo?.({top:0,behavior:'auto'});
+            document.getElementById('spellGrimoire')?.scrollIntoView?.({behavior:'auto',block:'start'});
             toast('Poder confirmado! Escolha a nova magia recebida no Grimório.');
             return;
           }
@@ -478,7 +602,7 @@ document.addEventListener('click',event=>{
               if(typeof finishCharacterCreation==='function')finishCharacterCreation();
               else{
                 if(!state.completed.includes(9))state.completed.push(9);
-                state.finished=true;state.sheetView='sheet';persistNow();if(typeof saveFinishedCharacter==='function')saveFinishedCharacter();renderStage();window.scrollTo({top:0,behavior:'smooth'});
+                state.finished=true;state.sheetView='sheet';persistNow();if(typeof saveFinishedCharacter==='function')saveFinishedCharacter();renderStage();window.scrollTo({top:0,behavior:'auto'});
               }
               toast('Todas as escolhas concluídas! Ficha do herói forjada com sucesso.');
               return;
@@ -487,9 +611,9 @@ document.addEventListener('click',event=>{
           renderStage();
           const target=document.querySelector('[data-progression-level="'+targetIndex+'"]');
           target?.classList.add('is-arriving');
-          target?.scrollIntoView({behavior:'smooth',block:'start'});
+          target?.scrollIntoView({behavior:'auto',block:'start'});
           toast(targetIndex>active?'Poder confirmado para o nível '+(active+1)+'. Visualizando nível '+(targetIndex+1)+'.':'Escolha confirmada para o nível '+(active+1)+'.');
-        },230);
+        }
         return;
       }
       const activeIndex=progressionActivePowerIndex();
@@ -501,18 +625,20 @@ document.addEventListener('click',event=>{
         const nextRow=state.progression[nextIndex];
         if(nextRow){nextRow.previewPowerId='';nextRow.previewPowerChoice=''}
         renderStage();
-        setTimeout(()=>document.querySelector('[data-progression-level="'+nextIndex+'"]')?.scrollIntoView({behavior:'smooth',block:'start'}),40);
+        document.querySelector('[data-progression-level="'+nextIndex+'"]')?.scrollIntoView({behavior:'auto',block:'start'});
       }
+      });
       return;
     }
   }
 },true);
-document.addEventListener('click',event=>{if(!event.target.closest?.('[data-action="add-level"]'))return;event.preventDefault();event.stopImmediatePropagation();if(state.identity.plannedLevel>=20)return;openLevelClassModal()},true);
+document.addEventListener('click',event=>{if(!event.target.closest?.('[data-action="add-level"]'))return;event.preventDefault();event.stopImmediatePropagation();if(state.identity.plannedLevel>=20)return;runProgressionTransition('Preparando nível…', () => openLevelClassModal())},true);
 document.addEventListener('click',event=>{if(!event.target.closest?.('[data-action="remove-level"]'))return;event.preventDefault();event.stopImmediatePropagation();if(state.isLevelingUp){toast('Não é possível remover níveis durante a subida de nível.','warning');return;}if(Number(state.identity.plannedLevel)<=1)return;const removedLevel=Number(state.identity.plannedLevel);state.identity.plannedLevel=removedLevel-1;state.progression=state.progression.slice(0,state.identity.plannedLevel);const currentSamuraiLevel=(state.progression||[]).filter(row=>row.classId==='samurai').length;[4,6,8,10,12,14].forEach(lvl=>{if(lvl>currentSamuraiLevel&&state.samuraiKatana?.[lvl])delete state.samuraiKatana[lvl]});syncSamuraiKatanaToBackpack();const unresolved=nextUnresolvedProgressionIndex(-1);setProgressionEditingIndex(unresolved>=0?unresolved:state.identity.plannedLevel-1);state.progressionCollapsedIndex=-1;const validSpellGroups=new Set(spellPlan().groups.map(group=>group.id)),saved=spellState();for(const id of Object.keys(saved.selections||{}))if(!validSpellGroups.has(id))delete saved.selections[id];state.completed=state.completed.filter(step=>step!==10);persistNow();renderStage();toast('Nível '+removedLevel+' removido. Poderes, habilidades, PV, PM e magias desse nível foram retirados.')},true);
 document.addEventListener('click',event=>{
   if(state.step!==10||!event.target.closest?.('#nextButton'))return;
   event.preventDefault();event.stopImmediatePropagation();
 
+  runProgressionTransition('Confirmando escolha…', () => {
   const active=progressionActivePowerIndex(),row=state.progression[active];
   if(row?.previewPowerId){
     const candidate=progressionPowerById(row.previewPowerId);
@@ -522,12 +648,24 @@ document.addEventListener('click',event=>{
       return;
     }
     const isChoicePower2 = ['classe_aumento_de_atributo','arcanista_familiar','arcanista_familiar_aprimorado','geral:proficiencia','proficiencia'].includes(candidate.id) || candidate.originalId === 'proficiencia';
+    if(candidate.id==='guerreiro_golpe_pessoal'&&!validateProgressionGolpePessoal(row.previewGolpePessoalBuild,active)){
+      toast('Configure um Golpe Pessoal válido antes de confirmar.','warning');
+      return;
+    }
     if(isChoicePower2&&!row.previewPowerChoice){
       toast(candidate.id.includes('proficiencia') || candidate.originalId === 'proficiencia' ? 'Escolha a proficiência desejada para continuar.' : 'Escolha qual atributo deseja aumentar no nível '+(active+1)+'.','warning');
       return;
     }
     row.powerId=candidate.id;
     row.powerChoice=isChoicePower2?row.previewPowerChoice:'';
+    if(candidate.id==='guerreiro_golpe_pessoal'){
+      row.golpePessoalBuild=row.previewGolpePessoalBuild;
+      if(typeof syncGolpePessoalAttacksForRow==='function')syncGolpePessoalAttacksForRow(row,active);
+    }else{
+      delete row.golpePessoalBuild;
+      if(typeof syncGolpePessoalAttacksForRow==='function')syncGolpePessoalAttacksForRow(row,active);
+    }
+    delete row.previewGolpePessoalBuild;
     row.previewPowerId='';
     if(active===0&&typeof hasCosmopolita==='function'&&hasCosmopolita()){
       if(state.powers) state.powers.cosmopolitaPower=candidate.id;
@@ -576,6 +714,7 @@ document.addEventListener('click',event=>{
     renderStage();
     window.scrollTo({top:0,behavior:'smooth'});
   }
+  });
 },true);
 document.addEventListener('click',event=>{if(!event.target.closest?.('#reviewProgressionButton')||state.step!==10)return;event.preventDefault();event.stopImmediatePropagation();const levelIndices=typeof progressionLevelIndices==='function'?progressionLevelIndices():state.progression.map((r,i)=>i).slice(1);if(!levelIndices.length)return toast('Não há escolhas de poder para revisar.');const first=levelIndices[0];setProgressionEditingIndex(first);const row=state.progression[first];if(row){row.previewPowerId='';row.previewPowerChoice=''}renderStage();setTimeout(()=>document.querySelector('[data-progression-level="'+first+'"]')?.scrollIntoView({behavior:'smooth',block:'start'}),30);toast('Revisando escolhas a partir do nível 2.');},true);
 document.addEventListener('change',event=>{

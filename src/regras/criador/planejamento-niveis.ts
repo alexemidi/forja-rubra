@@ -357,6 +357,19 @@ function obterPlanejamentoParaProximoNivel(characterState: any): { planning: Cha
   return null;
 }
 
+function obterProximoIndicePoderPendente(characterState: any, indiceAtual: number, temEspacoDePoder: (row: any, index: number) => boolean): number | null {
+  const progression = Array.isArray(characterState?.progression) ? characterState.progression : [];
+  const targetLevel = Math.min(
+    progression.length,
+    Math.max(1, Number(characterState?.planningTargetLevel || characterState?.identity?.plannedLevel) || 1)
+  );
+  for (let index = Math.max(0, indiceAtual + 1); index < targetLevel; index++) {
+    const row = progression[index];
+    if (row && !row.powerId && temEspacoDePoder(row, index)) return index;
+  }
+  return null;
+}
+
 /**
  * Aplica as escolhas do planejamento para a subida de nível real.
  */
@@ -412,6 +425,7 @@ const ForjaPlanejamentoExports = {
   iniciarModoPlanejamento,
   encerrarModoPlanejamento,
   obterPlanejamentoParaProximoNivel,
+  obterProximoIndicePoderPendente,
   aplicarPlanejamentoProximoNivel,
   avaliarCompatibilidadePlanejamento
 };

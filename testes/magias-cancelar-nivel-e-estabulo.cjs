@@ -52,7 +52,11 @@ assert(renderizacaoCode.includes('cancelLevelUpButton'), 'Deve escutar o botão 
 assert(renderizacaoCode.includes('cancel-level-up'), 'Deve escutar ação data-action="cancel-level-up"');
 assert(rodapeTemplate.includes('id="cancelLevelUpButton"'), 'O botão cancelLevelUpButton deve estar no rodapé da criação');
 assert(progressaoCode.includes('cancelLevelUpButton'), 'A fase 10 de progressão deve sincronizar a visibilidade de cancelLevelUpButton');
-assert(progressaoCode.includes('cancel-level-up'), 'O indicador de nível deve conter o botão cancelar quando isLevelingUp for true');
+assert(progressaoCode.includes('progression-navigate-level'), 'O indicador de nível deve permitir navegar entre níveis');
+assert(progressaoCode.includes('viewBox="0 0 12 12"'), 'Os botões de navegação devem exibir setas triangulares');
+assert(!progressaoCode.includes('data-action="cancel-level-up"'), 'O indicador não deve duplicar o cancelar já disponível no rodapé');
+const navegacaoValidacaoCode = fs.readFileSync(path.join(__dirname, '../src/compartilhado/criador/navegacao-validacao.js'), 'utf8');
+assert(!navegacaoValidacaoCode.includes('},230);'), 'A confirmação do poder não deve ter atraso artificial');
 console.log('✔ Cancelamento de subida de nível validado com sucesso!');
 
 // 3. Validando Guilda em 3 abas e Estábulo

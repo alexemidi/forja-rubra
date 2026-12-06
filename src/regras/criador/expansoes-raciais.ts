@@ -85,10 +85,9 @@ document.addEventListener('change',event=>{
   renderStage();
   if(field==='regionalOrigin'&&event.target.value){
     setTimeout(()=>{
-      const target=document.getElementById('duploFeericoChoiceSection')
-        ||document.querySelector('.aspirante-heroi-section')
+      const target=document.querySelector('.aspirante-heroi-section')
         ||document.querySelector('.de-outro-mundo-section')
-        ||document.querySelector('.choice-section');
+        ||null;
       if(target&&typeof target.scrollIntoView==='function'){
         target.scrollIntoView({behavior:'smooth',block:'center'});
       }

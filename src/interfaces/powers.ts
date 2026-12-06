@@ -60,6 +60,8 @@ export interface GolpePessoalEffectDefinition {
   cost: number;
   variableCost?: boolean;
   maxRepeats?: number;
+  canRepeat?: boolean;
+  requiresChoice?: boolean | string;
   category?: 'ofensivo' | 'limitador' | 'utilitario' | string;
   description?: string;
   [key: string]: unknown;
@@ -69,5 +71,7 @@ export interface GolpePessoalBuildStep {
   effectName: string;
   repeats?: number;
   customCost?: number;
+  costOverride?: number;
+  choices?: string[];
   meta?: Record<string, unknown>;
 }

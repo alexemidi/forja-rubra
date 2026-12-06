@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 test('Ficha: Alinhamento de Perícias, Botão Alterar em PV/PM, Ícone Pergaminho, Defesa com Sigla e Página Atributos Base', () => {
-  const renderCode = fs.readFileSync(path.resolve('src/funcionalidades/criador/ficha/renderizacao.ts'), 'utf8');
+  const renderCode = fs.readFileSync(path.resolve('src/funcionalidades/criador/ficha/renderizacao.ts'), 'utf8').replace(/\r\n/g, '\n');
   const cssCode = fs.readFileSync(path.resolve('src/estilos/criador/ficha-legada.css'), 'utf8');
   const navValCode = fs.readFileSync(path.resolve('src/compartilhado/criador/navegacao-validacao.ts'), 'utf8');
   const statsCode = fs.readFileSync(path.resolve('src/regras/criador/estatisticas.ts'), 'utf8');

@@ -49,16 +49,18 @@ function classProgressionEligibility(power,index){
     }
   }
   const row=state.progression[index] || { classId: state.identity.classId, powerId: '' };
-  const classLevel=typeof classLevelAt==='function'?classLevelAt(index,row.classId):(index+1);
-  const requirements=parsePowerRequirements(power),reasons=[];
+  const rawRequirementText=String(power.preRequisitosTexto||'').split('[')[0].trim();
+  const requirements=parsePowerRequirements({...power,preRequisitosTexto:rawRequirementText}),reasons=[];
+  const requiredClass=RegrasProgressao.classRequirementId(rawRequirementText,DATA.classes||[]);
+  const classLevel=typeof classLevelAt==='function'?classLevelAt(index,requiredClass||row.classId):(index+1);
   reasons.push(...RegrasProgressao.requisitosBasicos(requirements,classLevel,finalAttrs(),new Set(allTrainedSkills()),id=>ATTR_LABEL[id],skillDisplayName));
-  const rawReqText = String(power.preRequisitosTexto || '');
+  const rawReqText = rawRequirementText;
   const profs = typeof characterProficiencies === 'function' ? characterProficiencies(row.classId || state.identity.classId) : (classById(row.classId || state.identity.classId)?.caracteristicas?.proficiencias || []);
   if (/proficiência com armaduras pesadas/i.test(rawReqText) && !profs.includes('armaduras_pesadas')) reasons.push('Requer proficiência com armaduras pesadas.');
   if (/proficiência com escudos/i.test(rawReqText) && !profs.includes('escudos')) reasons.push('Requer proficiência com escudos.');
   if (/proficiência com armas marciais/i.test(rawReqText) && !profs.includes('armas_marciais')) reasons.push('Requer proficiência com armas marciais.');
   if (/proficiência com armas de fogo/i.test(rawReqText) && !profs.includes('armas_de_fogo')) reasons.push('Requer proficiência com armas de fogo.');
-  const owned=progressionOwnedPowerNames(index).map(slug),text=slug(power.preRequisitosTexto||'');
+  const owned=progressionOwnedPowerNames(index).map(slug),text=slug(rawRequirementText);
   if(row.classId==='mistico'){
     const affinity=String(power.preRequisitosTexto||'').match(/Afinidade\s*\(([^)]+)\)/i);
     if(affinity){
