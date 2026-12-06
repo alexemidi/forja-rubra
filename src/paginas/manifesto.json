@@ -76,6 +76,9 @@
         "src/compartilhado/drawer/drawer-ui.ts",
         "src/compartilhado/footer/footer-ui.ts",
         "src/funcionalidades/auth/00-00-auth-ui.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {
@@ -126,6 +129,9 @@
         "src/compartilhado/topbar-unificada.ts",
         "src/funcionalidades/auth/00-00-auth-ui.ts",
         "src/funcionalidades/index/00-00-portal.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {},
@@ -166,6 +172,9 @@
         "src/funcionalidades/loja/05-01-availableInitialItems.ts",
         "src/funcionalidades/loja/05-02-applyArsenalContext.ts",
         "src/funcionalidades/loja/05-03-ensureGeneralSaleModal.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {
@@ -198,6 +207,9 @@
       ],
       [
         "src/funcionalidades/grimorio/04-00-channel.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {},
@@ -222,6 +234,9 @@
       [
         "src/compartilhado/topbar-unificada.ts",
         "src/funcionalidades/taverna/04-00-loader.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {
@@ -249,6 +264,9 @@
         "src/compartilhado/drawer/drawer-ui.ts",
         "src/compartilhado/topbar-unificada.ts",
         "src/funcionalidades/guilda/04-00-loader.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {
@@ -332,6 +350,9 @@
         "src/compartilhado/drawer/drawer-ui.ts",
         "src/compartilhado/footer/footer-ui.ts",
         "src/funcionalidades/auth/00-00-auth-ui.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {
@@ -381,6 +402,9 @@
         "src/compartilhado/topbar-unificada.ts",
         "src/funcionalidades/auth/00-00-auth-ui.ts",
         "src/funcionalidades/personagens/00-00-personagens.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {},
@@ -393,6 +417,9 @@
         "src/compartilhado/drawer/drawer-ui.ts",
         "src/compartilhado/footer/footer-ui.ts",
         "src/compartilhado/topbar-unificada.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {},
@@ -406,6 +433,9 @@
         "src/compartilhado/footer/footer-ui.ts",
         "src/compartilhado/topbar-unificada.ts",
         "src/funcionalidades/mapa/00-00-mapa.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {
@@ -434,6 +464,9 @@
         "src/regras/nucleo/comunidades.ts",
         "src/funcionalidades/auth/00-00-auth-ui.ts",
         "src/funcionalidades/recompensas/00-00-recompensas-mestre.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {
@@ -457,6 +490,9 @@
         "src/regras/nucleo/codigo-compartilhamento.ts",
         "src/funcionalidades/auth/00-00-auth-ui.ts",
         "src/funcionalidades/recompensas/resgatar-recompensas.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {
@@ -480,6 +516,9 @@
         "src/regras/nucleo/manufatura.ts",
         "src/regras/nucleo/codigo-compartilhamento.ts",
         "src/funcionalidades/oficina/00-00-oficina.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {
@@ -504,6 +543,9 @@
         "src/regras/nucleo/codigo-compartilhamento.ts",
         "src/funcionalidades/criador/ficha/teste-oficio-modal.ts",
         "src/funcionalidades/engenhoca/00-00-engenhoca.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {
@@ -528,6 +570,9 @@
         "src/funcionalidades/auth/00-00-auth-ui.ts",
         "src/compartilhado/topbar-unificada.ts",
         "src/funcionalidades/distincoes/00-00-distincoes.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {
@@ -553,6 +598,9 @@
         "src/compartilhado/icones.ts",
         "src/compartilhado/drawer/drawer-ui.ts",
         "src/compartilhado/topbar-unificada.ts"
+      ],
+      [
+        "src/compartilhado/voltar-ao-topo.ts"
       ]
     ],
     "data": {

@@ -53,7 +53,8 @@ const tests = [
   'testes/poderes-lote5.cjs',
   'testes/poderes-lote6.cjs',
   'testes/loja-compra-intermediaria.cjs',
-  'testes/codigo-compartilhamento.cjs'
+  'testes/codigo-compartilhamento.cjs',
+  'testes/mobile-barras-e-topo.cjs'
 ];
 
 console.log(`Executando ${tests.length} suítes de testes legados com suporte a TypeScript...`);

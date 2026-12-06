@@ -1,0 +1,46 @@
+/* Telas pequenas: barras de filtro e painéis laterais rolam junto com a página. */
+@media (max-width: 760px) {
+  body .search-row,
+  body .controls-panel,
+  body .tavern-header,
+  body .filters-panel,
+  body .filters-bar,
+  body .phase-nav,
+  body .character-sheet-toolbar,
+  body .condition-detail-panel,
+  body .condition-effect-panel,
+  body .distinctions-sidebar {
+    position: static !important;
+    top: auto !important;
+  }
+}
+
+.forja-voltar-topo {
+  position: fixed;
+  right: 14px;
+  bottom: 16px;
+  z-index: 90;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line, #4a252a);
+  border-radius: 50%;
+  background: var(--panel2, #181114);
+  color: var(--gold2, #f5c879);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+
+.forja-voltar-topo .forja-svg {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 760px) {
+  .forja-voltar-topo.is-visible {
+    display: inline-flex;
+  }
+}
