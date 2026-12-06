@@ -9,8 +9,7 @@
 .sheet-backpack-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--border);align-content:start}
 .equip-backpack-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 11px;background:#111824;min-height:44px}
 .equip-card-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-.equip-card-title{font-size:.67rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.equip-card-meta{font-size:.58rem;color:var(--dim)}
+
 .equip-card-actions{display:flex;gap:4px;flex-shrink:0}
 .sheet-equipped-list,.sheet-worn-list{display:flex;flex-direction:column;gap:1px;background:var(--border)}
 .equip-worn-item{display:flex;flex-direction:column;gap:2px;padding:7px 12px;background:#111824;min-height:44px}
@@ -22,10 +21,7 @@
 .equip-backpack-card .button.small,.equip-worn-item .button.small{padding:3px 9px;font-size:.67rem;line-height:1.2;min-height:26px;height:26px;display:inline-flex;align-items:center;gap:5px;border-radius:6px;white-space:nowrap}
 .equip-empty-slot{opacity:.45;background:#0d121a}
 .equip-empty-text{font-size:.62rem;color:var(--dim);font-style:italic}
-.equip-blocked{border-left:3px solid #e0525288;background:#181014}
-.equip-warn{color:#e07b7b!important}
-.equip-handedness-switch{display:inline-flex;gap:3px;margin-right:4px}
-.equip-handedness-switch .button.small{padding:1px 5px;font-size:.56rem;min-height:22px;height:22px}
+
 @media(max-width:880px){.sheet-equipment-sections{grid-template-columns:1fr}.sheet-backpack-grid{grid-template-columns:1fr}}
 
 /* ── Card Expandido da Mochila (Padrão Idêntico à Loja) ── */
@@ -322,25 +318,6 @@
   height: auto !important;
   overflow: visible !important;
 }
-.sheet-item-inline-details .sheet-upgrade-header-btn {
-  background: linear-gradient(180deg, #991b1b 0%, #7f1d1d 100%);
-  color: #ffffff;
-  border: 1px solid #dc2626;
-  border-radius: 6px;
-  padding: 5px 14px;
-  font-weight: 600;
-  font-size: 0.76rem;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  transition: filter 0.15s, transform 0.15s;
-}
-.sheet-item-inline-details .sheet-upgrade-header-btn:hover {
-  filter: brightness(1.15);
-  border-color: #ef4444;
-}
 
 /* Ações compactas do cabeçalho da mochila */
 .equipment-quick-actions {
@@ -471,34 +448,7 @@
   box-sizing: border-box;
   width: 100%;
 }
-.sheet-vitals-toolbar {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  display: flex;
-  gap: 8px;
-  z-index: 2;
-}
-.vital-rest-moon-btn {
-  background: #991b1b;
-  border: 1px solid #b91c1c;
-  color: #ffffff;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.1rem;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-  transition: all 0.2s ease;
-}
-.vital-rest-moon-btn:hover {
-  background: #b91c1c;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(185,28,28,0.5);
-}
+
 .sheet-vitals-grid {
   display: flex !important;
   justify-content: space-around !important;
@@ -514,14 +464,7 @@
   gap: 10px !important;
   min-width: 200px !important;
 }
-.vital-ratio-label {
-  font-family: 'Cinzel', serif;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #cbd5e1;
-  letter-spacing: 0.5px;
-  text-align: center;
-}
+
 .vital-action-bar {
   display: flex;
   align-items: center;
@@ -673,15 +616,7 @@
   color: #94a3b8;
   line-height: 1.45;
 }
-.rest-section-label {
-  display: block;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #cbd5e1;
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
+
 .rest-options-bar {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -734,39 +669,7 @@
   border-radius: 6px;
   padding: 12px 14px;
 }
-.rest-gain-badges {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  margin-bottom: 10px;
-}
-.rest-badge {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  font-weight: 700;
-  font-size: 1.15rem;
-  color: #f0d28c;
-  font-family: 'Cinzel', serif;
-}
-.rest-badge-pv {
-  color: #f0d28c;
-}
-.rest-badge-pm {
-  color: #f0d28c;
-}
-.rest-badge small {
-  font-size: 0.75rem;
-  color: #94a3b8;
-  font-family: sans-serif;
-  font-weight: 600;
-}
-.rest-preview-details {
-  font-size: 0.8rem;
-  color: #94a3b8;
-  line-height: 1.45;
-}
+
 .rest-card-footer {
   display: flex;
   align-items: center;
@@ -854,5 +757,4 @@ button[data-vital-action="open-temp-bonuses"] {
   font-weight: 600 !important;
   clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px)) !important;
 }
-
 

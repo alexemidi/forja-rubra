@@ -95,11 +95,6 @@
   font-weight: 700;
 }
 
-.hero-workshops-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-  gap: 16px;
-}
 .hero-workshop-card {
   background: #181114;
   border: 1px solid var(--line);
@@ -116,98 +111,6 @@
   transform: translateY(-2px);
   border-color: var(--gold-dim);
   background: #211519;
-}
-.hero-workshop-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-.hero-workshop-identity {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.hero-workshop-icon-wrap {
-  width: 38px;
-  height: 38px;
-  border-radius: 8px;
-  background: rgba(217, 119, 6, 0.12);
-  border: 1px solid var(--gold-dim);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.hero-workshop-name {
-  font-family: 'Cinzel', serif;
-  font-size: 1.12rem;
-  color: #ffffff;
-  margin: 0;
-  line-height: 1.25;
-}
-.hero-workshop-badge-trained {
-  background: rgba(34, 197, 94, 0.15);
-  border: 1px solid rgba(34, 197, 94, 0.4);
-  color: #4ade80;
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-}
-.hero-workshop-desc {
-  font-size: 0.84rem;
-  color: var(--muted);
-  line-height: 1.5;
-  margin: 0;
-}
-.hero-workshop-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 4px;
-}
-.hero-workshop-btn-craft {
-  background: #991b1b;
-  border: 1px solid #b91c1c;
-  color: #ffffff;
-  padding: 10px 16px;
-  border-radius: 6px;
-  font-size: 0.88rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: all 0.15s ease;
-  box-shadow: 0 4px 12px rgba(153, 27, 27, 0.35);
-  text-decoration: none;
-}
-.hero-workshop-btn-craft:hover {
-  background: #b91c1c;
-  border-color: #ef4444;
-  color: #ffffff;
-  box-shadow: 0 6px 16px rgba(185, 28, 28, 0.45);
-}
-.hero-workshop-btn-recipes {
-  background: transparent;
-  border: 1px solid var(--line);
-  color: var(--cream);
-  padding: 7px 12px;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  cursor: pointer;
-  text-align: center;
-  transition: all 0.15s ease;
-}
-.hero-workshop-btn-recipes:hover {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: var(--gold-dim);
-  color: #ffffff;
 }
 
 /* Botão Expansível de Regras */

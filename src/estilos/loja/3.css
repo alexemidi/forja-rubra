@@ -57,13 +57,10 @@ body.initial-equipment .item-card.candidate [data-action="add-to-cart"]:hover{ba
 body.initial-equipment .item-card:not(.candidate) [data-action="add-to-cart"]{background:var(--surface2)!important;border-color:var(--border2)!important;color:var(--text)!important}
 body.initial-equipment .item-card .card-actions, body.initial-equipment .item-card.candidate .card-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important}
 body.initial-equipment .item-card [data-action="add-to-cart"], body.initial-equipment .item-card .acquire-button{margin-left:auto!important}
-.budget-grant-bar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 14px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:13px}
-.budget-grant-bar strong{color:var(--gold2)}
-.budget-grant-bar .budget-selected-badge{padding:3px 8px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--gold);color:var(--gold2)}
+
 .samurai-katana-choice-card{grid-column:1/-1;display:grid;gap:12px;padding:16px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface2);box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .samurai-katana-choice-card h4{margin:0;font-size:16px;color:var(--gold2)}
-.samurai-katana-stats{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);padding:8px 12px;background:var(--surface);border-radius:var(--radius-sm)}
-.samurai-katana-select{width:100%;max-width:480px;min-height:36px;padding:6px 10px;border-radius:var(--radius-sm);background:#0d090b;border:1px solid var(--border);color:var(--text);font-size:13px}
+
 .branch-picker-card{grid-column:1/-1;display:grid;gap:10px;padding:14px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--surface2);box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .branch-picker-card h4{margin:0;font-size:14px;color:var(--gold2)}
 .branch-picker-card p{margin:0;font-size:12px;color:var(--muted)}
@@ -86,7 +83,7 @@ body.initial-equipment-review .backpack-header{padding:10px 14px}
   #nameOnlySearchButton{min-height:30px;padding:5px 9px;font-size:11px}
   .sort-label{display:none}.sort-control{margin:0!important;min-width:0;justify-self:end}
   .sort-select{min-height:30px;padding:5px;font-size:11px;width:100%}
-  .catalog-choice-row{align-items:flex-start;min-height:68px;padding:9px}.catalog-choice-actions{flex-direction:column}.catalog-choice-actions button{min-height:30px;padding:4px 8px}.filter-label{font-size:10px}.filter-row{gap:5px}
+  .filter-label{font-size:10px}.filter-row{gap:5px}
   body.initial-equipment .sort-control{display:flex!important}
 }
 
@@ -162,11 +159,7 @@ body.standalone-consult .upgrade-purchase-button,
 body.standalone-consult [data-action="add-to-cart"]{
   display:none!important;
 }
-body.standalone-consult .header-inner{
-  display:flex;
-  flex-direction:column;
-  gap:4px;
-}
+
 .share-item-btn:hover{
   background:var(--surface3,#24171b)!important;
   border-color:var(--gold,#e9ad59)!important;

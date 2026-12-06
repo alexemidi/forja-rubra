@@ -46,34 +46,9 @@
   stroke: #f0d28c;
 }
 
-.icon-carmim {
-  color: #c0392b;
-  stroke: #c0392b;
-}
-
-.icon-dim {
-  color: var(--dim, #707c91);
-  stroke: var(--dim, #707c91);
-}
-
-.icon-muted {
-  color: var(--muted, #a3acbc);
-  stroke: var(--muted, #a3acbc);
-}
-
-.icon-green {
-  color: #45c58b;
-  stroke: #45c58b;
-}
-
 .icon-red {
   color: #df6b6b;
   stroke: #df6b6b;
-}
-
-.icon-blue {
-  color: #60a5fa;
-  stroke: #60a5fa;
 }
 
 /* ==============================================================================

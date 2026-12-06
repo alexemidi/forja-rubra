@@ -13,7 +13,6 @@ forja-t20/
   ├── src/
   │   ├── aplicacao/             # Ponto de entrada do runtime global (runtime.ts)
   │   ├── compartilhado/         # Utilitários globais de página (topbar-unificada, drawer, atalhos, tema)
-  │   ├── components/ui/         # Fábricas de UI reutilizáveis (modais, cards, ícones SVG, badges)
   │   ├── estilos/               # Design System CSS modular
   │   │   ├── compartilhado/     # tokens.css (paleta Forja Rubra) e componentes.css (cards, botões, chips)
   │   │   ├── criador/           # Estilos do fluxo de criação de personagem (Fases 1 a 10)
@@ -24,15 +23,15 @@ forja-t20/
   │   │   ├── grimorio/          # Estilos do Grimório de Magias
   │   │   ├── distincoes/        # Estilos de Distinções
   │   │   └── recompensas/       # Estilos de Recompensas, Comunidades e Masmorras
-  │   ├── features/              # Módulos de domínio em TypeScript (state, rules, checkout, sheet, creator)
   │   ├── funcionalidades/       # Controladores de interface das páginas (criador, ficha, loja, taverna, guilda, etc.)
-  │   ├── integrations/          # Integrações externas (Supabase Auth/Cloud, exportação PDF via pdf-lib)
-  │   ├── interfaces/            # Contratos e tipos TypeScript canônicos do domínio T20
+  │   │   └── modulos/           # Módulos de domínio em TypeScript (state, rules, checkout, sheet, creator)
+  │   ├── integracoes/           # Exportação (PDF, Roll20, texto) e serviços; modulos/ traz a exportação tipada
+  │   ├── interfaces/            # Contratos e declarações de tipos TypeScript do domínio T20
   │   ├── lib/                   # Funções puras de domínio (t20/ e storage/) sem acesso ao DOM
   │   ├── nucleo/                # Regras centrais unificadas de equipamentos, vitais, economia e validação
-  │   ├── pages/                 # Registro tipado de páginas da aplicação (registry.ts)
-  │   ├── paginas/               # Templates HTML das páginas e manifesto.json de empacotamento
-  │   └── ui/templates/          # Fragmentos HTML compartilhados (diálogos, navegação e rodapé)
+  │   ├── paginas/               # Templates HTML das páginas, manifesto.json de empacotamento e registro.ts
+  │   ├── regras/                # Regras de criação e ficha consumidas pelas páginas
+  │   └── ui/                    # Componentes de UI reutilizáveis (modais, cards, badges) e templates/ HTML
   └── testes/
       ├── unit/                  # Suítes de testes unitários em TypeScript (.test.ts)
       ├── e2e/                   # Testes ponta a ponta via Playwright

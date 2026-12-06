@@ -12,7 +12,7 @@
   - Destaque Dourado (`--gold` / `--gold2`): `#e9ad59` / `#f5c879`
   - Texto Primário / Secundário (`--cream` / `--muted`): `#f5eee6` / `#c9b2aa`
 - **Proibições Visuais Absolutas:**
-  - **Sem Emojis:** Proibido usar emojis em qualquer arquivo de `src/`. Usar exclusivamente ícones vetoriais SVG discretos (`src/components/ui/icons.ts`).
+  - **Sem Emojis:** Proibido usar emojis em qualquer arquivo de `src/`. Usar exclusivamente ícones vetoriais SVG discretos (`src/compartilhado/icones.ts`).
   - **Sem Cores Destoantes:** Proibido criar quadros verdes, azuis, roxos, rosas ou neon para pré-requisitos concluídos, treinamentos, familiares elementais ou fundamentalistas. Pré-requisitos e notas devem usar a mesma cor e fonte do texto, apenas com o rótulo em negrito (`<strong>Pré-requisito:</strong>`).
   - **Sem Redundância:** Proibido repetir contadores, botões de fechar duplicados no rodapé quando já existem no cabeçalho, ou textos explicativos redundantes.
   - **Modais Compactos:** Priorizar layouts que caibam na tela sem barra de rolagem vertical lateral, salvo quando houver listagens extensas inevitáveis.

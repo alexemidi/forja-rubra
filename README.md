@@ -1,6 +1,6 @@
 # Forja Rubra unificada
 
-Projeto independente integrado a partir das fontes da raiz e da versão ativa do rebuild, preservadas em `preservacao/` com hashes SHA-256. As versões antigas não são destinos de compilação.
+Gerador de personagens, ficha digital e ferramentas de mesa para Tormenta 20.
 
 ## Executar
 
@@ -13,15 +13,15 @@ npm run dev
 
 Abra **http://127.0.0.1:4300/**. A nuvem está desativada por padrão nesta versão de validação. Não existe conexão automática ao Supabase de produção.
 
-## Arquivos editáveis
+## Pastas
 
-- `src/`: fontes da aplicação e estilos.
+- `src/`: fontes da aplicação (TypeScript) e estilos.
 - `dados/`: catálogos canônicos.
 - `testes/`: verificações automatizadas.
-- `dist/versoes/`: builds gerados. Não editar.
-- `preservacao/`: cópias verificadas da raiz e do rebuild, além dos diretórios antigos movidos para `arquivos-legados/`. Não editar.
+- `ferramentas/`: build, servidor local e executores de teste.
+- `dist/`: build gerado por `npm run build`. Não editar. Para hospedagem estática, publique somente o conteúdo de `dist/`.
 
-O build publica uma versão completa e só então troca `dist/atual.json`. Versões anteriores são mantidas para recuperação. O servidor lê essa referência ao iniciar; reinicie-o após gerar um novo build. Para hospedagem estática, publique somente o conteúdo do diretório indicado por `atual.json`.
+O build monta cada página a partir de `src/paginas/manifesto.json` e publica `dist/` de uma só vez. Reinicie o servidor após gerar um novo build.
 
 ## Testar
 
@@ -30,57 +30,39 @@ npx playwright install chromium
 npm run check
 ```
 
-`check` executa checagem estrita de tipos com TypeScript (`npm run typecheck`), compilação (`npm run build`), suíte unificada de testes com suporte nativo a TypeScript (`npm test`) e testes em Chromium (`npm run test:e2e`). Todo o código-fonte em `src/` opera em 100% TypeScript com tipagem estrita nos módulos do domínio.
+`check` executa a checagem estrita de tipos (`npm run typecheck`), a compilação (`npm run build`), a suíte de testes (`npm test`) e os testes em Chromium (`npm run test:e2e`). Os resultados ficam em `test-results/`.
 
-## Transferir fichas do ambiente antigo
+## Transferir fichas de outro endereço
 
-O armazenamento do navegador pertence ao endereço e à porta. A porta 4300 começa isolada das portas antigas.
+O armazenamento do navegador pertence ao endereço e à porta. Para levar fichas de outra instalação:
 
-1. Pare o servidor antigo para liberar sua porta, sem apagar arquivos ou limpar o navegador.
-2. Nesta pasta, execute `npm run backup:rebuild` para a porta 4200 ou `npm run backup:raiz` para a porta 4174.
-3. Abra **somente `/backup.html`** no mesmo hostname usado anteriormente. Por exemplo, se usava `http://localhost:4200`, abra `http://localhost:4200/backup.html`; `localhost` e `127.0.0.1` têm armazenamentos distintos.
-4. Baixe o backup completo e guarde o arquivo. A tela apenas lê os dados ao exportar.
-5. Pare esse servidor, execute `npm start` e abra `http://127.0.0.1:4300/backup.html`.
-6. Escolha o arquivo, confira a prévia e importe. Antes da importação será baixado um backup do destino.
+1. No endereço antigo, abra **somente `/backup.html`** e baixe o backup completo. A tela apenas lê os dados ao exportar.
+2. Neste projeto, execute `npm start` e abra `http://127.0.0.1:4300/backup.html`.
+3. Escolha o arquivo, confira a prévia e importe. Antes da importação será baixado um backup do destino.
 
-As entradas presentes no arquivo substituem as correspondentes no destino; as demais permanecem. Reimportar o mesmo arquivo não acrescenta duplicatas. Campos desconhecidos são preservados. Credenciais e sessões de autenticação não são transferidas. Se o navegador impedir o download, permita-o e guarde o backup antes de prosseguir.
+As entradas presentes no arquivo substituem as correspondentes no destino; as demais permanecem. Reimportar o mesmo arquivo não acrescenta duplicatas. Campos desconhecidos são preservados. Credenciais e sessões de autenticação não são transferidas.
 
-## Situação da integração
+## Arquitetura (`CodeGuideline.md`)
 
-O detalhamento do que foi entregue e das etapas restantes está em [docs/estado-integracao.md](docs/estado-integracao.md).
+- `src/interfaces/`: contratos TypeScript (`attributes.ts`, `vitals.ts`, `equipment.ts`, `companions.ts`, `powers.ts`, `character-sheet.ts`, `market.ts`) e declarações globais (`ambient.d.ts`, `forja.d.ts`).
+- `src/lib/t20/` e `src/lib/storage/`: regras puras de Tormenta 20 sem DOM, além de persistência segura, backup e separação de estado de interface.
+- `src/nucleo/`: cálculos compartilhados entre ficha, loja e PDF (mochilas, montarias, vitais, marcas de distinção, cálculo por operação).
+- `src/regras/`: regras de criação e ficha consumidas pelas páginas.
+- `src/ui/`: componentes visuais padronizados (`modal.ts` com os 3 modelos canônicos de modal, `card-inventario.ts`, `cabecalho.ts`, `icones-condicoes.ts`, `reducao-dano.ts`) e `templates/` HTML usados pelo build.
+- `src/funcionalidades/`: telas e comportamentos por página (criador, loja, taverna, grimório, guilda etc.); `funcionalidades/modulos/` reúne os módulos de domínio tipados.
+- `src/integracoes/`: exportação (PDF, Roll20, texto de personagem) e serviços; `integracoes/modulos/` traz a exportação tipada.
+- `src/paginas/`: HTML de cada página, `manifesto.json` e `registro.ts`.
+- `src/compartilhado/`: inicialização, armazenamento, autenticação, ícones SVG (`icones.ts`), cabeçalho e botão de voltar ao topo.
+- `src/estilos/`: CSS por página; `estilos/compartilhado/` traz tokens, componentes e a regra mobile (`mobile.css`).
+- `src/aplicacao/runtime.ts`: composição do runtime compilado por `esbuild` em `ferramentas/build.cjs`.
 
-Os 25 bundles ativos do rebuild eram iguais às respectivas fontes na data da preservação. Portanto, suas últimas alterações ativas foram incorporadas ao copiar essas fontes, inclusive a seleção de ofício nas engenhocas.
+### Celular
 
-- Navegação consolidada em funções nomeadas, sem substituir repetidamente `renderStage`.
-- Inicializador da ficha integrado à mesma navegação, sem forçar conclusão durante a subida de nível. A primeira renderização ocorre após carregar todos os módulos.
-- Estatísticas consolidadas em uma composição explícita, sem substituir `progressionStats`.
-- Normalização de vitais extraída para módulo ES puro e tipado por JSDoc.
-- Estrutura dos cards de mochila compartilhada entre ficha e loja em `src/ui/card-inventario.mjs`, mantendo os adaptadores de regras e ações de cada tela.
-- Dano e cura usam operação pura; descanso salva a ficha e sua entrada na lista de personagens.
-- Ícones exclusivos `hammer` e `share` incorporados das cópias auxiliares.
-- CSS estático da ficha extraído do JavaScript e aguardado na inicialização.
-- Diálogos e navegação usam templates explícitos em `src/ui/templates`; o build não extrai mais elementos da página do criador. A ficha finalizada só monta os controles de criação ao entrar na progressão.
-- Backup com validação, importação idempotente e reversão em falha de armazenamento.
-- Falha de execução interrompe a inicialização, sem anunciar a página como pronta; fichas inválidas permanecem no armazenamento e têm acesso à tela de backup.
-- Build isolado e versionado; manifesto de diferenças em `docs/matriz-integracao.json`.
-
-### Arquitetura TypeScript e Modularização (`CodeGuideline.md`)
-
-O núcleo de domínio, os componentes visuais padronizados e os módulos de funcionalidades foram migrados para **TypeScript estrito (`strict: true`)** seguindo os contratos de domínio de Tormenta 20 (inspirados no *Fichas de Nimb*) e a estrutura modular documentada em [`CodeGuideline.md`](CodeGuideline.md):
-
-- `src/interfaces/`: contratos e interfaces TypeScript (`attributes.ts`, `vitals.ts`, `equipment.ts`, `companions.ts`, `powers.ts`, `character-sheet.ts`, `market.ts`).
-- `src/lib/t20/` e `src/lib/storage/`: regras puras de Tormenta 20 sem DOM (`vitals.ts`, `economy.ts`, `encumbrance.ts`, `mounts.ts`, `distinctions.ts`, `damage-steps.ts`, `golpe-pessoal.ts`, `age.ts`, `creation.ts`, `progression.ts`, `equipment-slots.ts`, `inventory.ts`, `shop-operations.ts`, `random.ts`, `share-code.ts`, `rewards.ts`, `dungeons.ts` e `crafting/` com `workshop-rules.ts` e `contraption-rules.ts`), além de persistência segura, backup e separação de estado de interface.
-- `src/components/ui/`: componentes visuais padronizados em TypeScript (`modal.ts` com os 3 modelos canônicos de modal: Transação/Checkout, Confirmação/Notificação e Escolha Rápida; `inventory-card.ts`, `topbar.ts`, `condition-badges.ts` e `damage-reduction.ts`).
-- `src/features/`: módulos de funcionalidades por domínio (`creator/powers/phase6-stages.ts`, `creator/state/character-model.ts`, `creator/origins/exclusive-items.ts`, `creator/stats/progression-stats.ts`, `inventory/hands.ts`, `inventory/armor-shield-stats.ts`, `sheet/vitals/adventure-economy.ts`, `shop/cart-checkout.ts`).
-- `src/integrations/` e `src/pages/`: exportação tipada de personagem (`export/character-export.ts`) e registro centralizado de páginas (`registry.ts`).
-- `src/aplicacao/runtime.ts`: ponto único de composição do runtime compilado por `esbuild` no pipeline de build (`ferramentas/build.cjs`), mantendo re-exports compatíveis em `src/nucleo/*.mjs` e `src/ui/*.mjs` para os consumidores legados.
-- `testes/unit/t20-core.test.ts` e `testes/unit/features.test.ts`: suíte de testes unitários em TypeScript executada via `npm run test:ts`.
+No celular (até 760 px) as barras de filtro e painéis laterais rolam junto com a página; um botão de voltar ao topo aparece após rolar uma tela (`src/compartilhado/voltar-ao-topo.ts`, estilos em `src/estilos/compartilhado/mobile.css`).
 
 ### Refatoração que ainda precisa continuar
 
-A integração funcional não significa que todo o legado foi convertido. Os adaptadores ainda compartilham estado global; há cálculos e handlers antigos fora do núcleo ES. A ficha ainda carrega os controladores legados de criação, embora sua navegação não seja mais montada na ficha finalizada. Algumas ferramentas seguem em iframe. Os cards de mochila têm estrutura compartilhada, mas a preparação de dados e ações específicas continua nos adaptadores. A separação desses controladores e a separação completa entre estado de domínio e interface permanecem pendentes. Não remover esses adaptadores antes de substituir seus contratos e testar os fluxos correspondentes.
-
-Não houve publicação em produção. As versões antigas saíram da raiz da área de trabalho e foram movidas para `preservacao/arquivos-legados/`, sem exclusão dos arquivos. A raiz agora contém apenas `forja-unificada/` e a pasta oculta `.git`. A pasta `preservacao/referencia-fichas-de-nimb/` guarda separadamente o projeto de referência de terceiros; seu código não integra o runtime da Forja.
+Os adaptadores ainda compartilham estado global e há cálculos e handlers antigos fora do núcleo. A ficha ainda carrega os controladores de criação, embora sua navegação não seja montada na ficha finalizada. Algumas ferramentas seguem em iframe. Não remover esses adaptadores antes de substituir seus contratos e testar os fluxos correspondentes. O detalhamento está em [docs/estado-integracao.md](docs/estado-integracao.md).
 
 ### Navegação em modo local
 
@@ -95,7 +77,7 @@ A atualização parcial de equipamento compartilha os cálculos passivos dentro 
 
 ### Mochilas e equipamento de montarias
 
-O cálculo compartilhado em `src/nucleo/mochilas.mjs` compõe atributo de carga, mochilas e poderes. A mochila comum é vestida sem consumir o limite; a armação é um acessório de mochila sem consumir esse limite. Mochila de aventureiro concede +2 ou +6 com armação, e mochila de carga concede +10. Andarilho Carregado e Organizadinhos participam do cálculo; Bolsões Insanos e Soldado de Infantaria também. Ficha, loja e PDF usam os mesmos bônus.
+O cálculo compartilhado em `src/nucleo/mochilas.ts` compõe atributo de carga, mochilas e poderes. A mochila comum é vestida sem consumir o limite; a armação é um acessório de mochila sem consumir esse limite. Mochila de aventureiro concede +2 ou +6 com armação, e mochila de carga concede +10. Andarilho Carregado e Organizadinhos participam do cálculo; Bolsões Insanos e Soldado de Infantaria também. Ficha, loja e PDF usam os mesmos bônus.
 
 As entradas de inventário preservam seus identificadores e campos desconhecidos. Equipamento animal usa `mountPartnerId`; conteúdo de alforje usa `carriedByMountId`. Equipamento e carga de uma montaria removida retornam à disponibilidade do herói. Montarias exigem tamanho maior que o personagem, respeitam dois itens vestidos, sela antes de alforje e proibição de armadura pesada para montarias voadoras. Testes de Cavalgar, quedas, ações adicionais e efeitos que dependem de rolagens continuam sendo resolvidos pelo jogador; o controle de guiar confirma o sucesso, sem rolar dados automaticamente. Estas integrações não encerram as demais pendências de refatoração.
 
@@ -112,7 +94,7 @@ A escolha de poção fora da ficha usa `ficha.html?comprarPocao=<circulo>` para 
 
 ### Marcas de distinção e catálogo da ficha
 
-A ficha carrega `DATA.distinctions`, assim como o criador. A última distinção adquirida fica em `distinctions.selectedId`; sua revogação retira os efeitos calculados. `src/nucleo/marcas-distincoes.mjs` compõe bônus fixos de perícia, substituições de atributo, Defesa da Amazona condicionada à armadura e PM do Cavaleiro Feérico por poder adquirido. O adaptador exclui marcas da inferência textual para não duplicar bônus nem converter efeitos condicionais em permanentes. Poderes continuam disponíveis junto dos poderes de classe.
+A ficha carrega `DATA.distinctions`, assim como o criador. A última distinção adquirida fica em `distinctions.selectedId`; sua revogação retira os efeitos calculados. `src/nucleo/marcas-distincoes.ts` compõe bônus fixos de perícia, substituições de atributo, Defesa da Amazona condicionada à armadura e PM do Cavaleiro Feérico por poder adquirido. O adaptador exclui marcas da inferência textual para não duplicar bônus nem converter efeitos condicionais em permanentes. Poderes continuam disponíveis junto dos poderes de classe.
 
 A automatização de marcas não está completa: concessões que exigem escolher magia, equipamento, mestre dracônico ou parceiro, e efeitos que dependem de alvo/cena precisam de contratos próprios. Seus textos continuam disponíveis nas habilidades; não são aplicados como bônus permanentes.
 

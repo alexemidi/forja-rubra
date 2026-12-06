@@ -6,7 +6,7 @@
 .sheet-money-load>div{display:grid;gap:8px;padding:12px;background:#111824}
 .sheet-money-load small{color:var(--muted);font-size:.62rem}
 .sheet-money-load strong{color:var(--gold2);font-size:1rem}
-.sheet-load-note{margin:10px 12px}
+
 @media(max-width:760px){.sheet-money-load{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .sheet-preview-identity{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:920px){.sheet-preview-identity{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -25,7 +25,7 @@
 .sheet-spell-text .card-desc,.sheet-spell-text .truque-section,.sheet-spell-text .apr-section{margin:14px 0}
 .sheet-spell-text .apr-list{padding-left:20px}
 .sheet-spell-text .apr-list li{margin:8px 0}
-.sheet-spell-text .card-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+
 .sheet-skill-order{margin:6px 10px;padding:4px 10px;font-size:.65rem}
 .sheet-notes{display:block;width:calc(100% - 20px);margin:10px;min-height:100px;resize:vertical}
 .sheet-preview-reference>.sheet-preview-box:last-child .sheet-notes{min-height:220px}
@@ -67,8 +67,8 @@
 
 body.character-sheet-ready:not(.is-editing-mode) .stage-footer{display:none!important}
 .character-sheet-ready .stage-heading{display:flex;align-items:center;justify-content:space-between;position:relative}
-.sheet-menu-container{margin-left:auto}
-.header-actions .sheet-menu-container{display:inline-flex;margin-left:0}
+
+
 .sheet-menu{position:relative;display:inline-block}
 .sheet-menu summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;user-select:none;font-weight:700;padding:7px 13px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);color:var(--gold2);font-size:.75rem}
 .header-actions .sheet-menu summary{min-height:35px}

@@ -59,19 +59,6 @@ body {
   line-height: 1.45;
 }
 
-.hero-distinction-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  background: rgba(212, 175, 55, 0.1);
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  border-radius: 8px;
-  font-size: 0.84rem;
-  color: var(--gold);
-  font-weight: 600;
-}
-
 /* Layout de duas colunas */
 .distinctions-layout {
   display: grid;
@@ -200,28 +187,6 @@ body {
   min-height: 480px;
 }
 
-.distinction-placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 80px 20px;
-  text-align: center;
-  color: var(--text-muted);
-}
-
-.distinction-placeholder h3 {
-  margin: 16px 0 8px 0;
-  font-family: 'Cinzel', serif;
-  color: #ffffff;
-}
-
-.distinction-placeholder p {
-  margin: 0;
-  max-width: 440px;
-  font-size: 0.9rem;
-}
-
 /* Cabeçalho da Distinção */
 .distinction-header {
   display: flex;
@@ -240,15 +205,6 @@ body {
   font-size: 1.8rem;
   color: #ffffff;
   font-weight: 700;
-}
-
-.distinction-source-tag {
-  display: inline-block;
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--gold);
 }
 
 /* Botão de Adquirir / Obter */

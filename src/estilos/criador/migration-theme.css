@@ -43,19 +43,18 @@ body{background-color:var(--forja-ink)!important;background-image:radial-gradien
 .duplo-feerico-controls>.input{flex:1;min-width:180px}
 button:disabled,.button:disabled,.btn:disabled,button.disabled,.button.disabled,.btn.disabled,[aria-disabled="true"],button.is-incomplete,.button.is-incomplete{opacity:.35!important;filter:grayscale(1)!important;cursor:not-allowed!important;transform:none!important;background:var(--surface3,#1a1e28)!important;border-color:rgba(255,255,255,0.1)!important;color:var(--muted,#7c879a)!important;box-shadow:none!important;text-shadow:none!important}
 button:disabled:hover,.button:disabled:hover,.btn:disabled:hover,button.disabled:hover,.button.disabled:hover,.btn.disabled:hover,button.is-incomplete:hover,.button.is-incomplete:hover{background:var(--surface3,#1a1e28)!important;border-color:rgba(255,255,255,0.1)!important;color:var(--muted,#7c879a)!important;box-shadow:none!important;filter:grayscale(1)!important;cursor:not-allowed!important;transform:none!important}.toast{border-color:var(--forja-red-hot)!important;background:#1e1014!important;color:var(--text)!important}
-.age-extension{margin-top:14px}.age-check{display:flex;align-items:center;gap:8px;color:var(--text);font-weight:700}.age-check input{width:auto}.age-fields{margin-top:12px}.age-complication-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}@media(max-width:680px){.age-complication-grid{grid-template-columns:1fr}}
+.age-extension{margin-top:14px}.age-check{display:flex;align-items:center;gap:8px;color:var(--text);font-weight:700}.age-check input{width:auto}@media(max-width:680px){}
 /* Mochila e faixa compacta de moedas/carga */
 .equipment-quick-actions{display:flex;gap:6px;margin-left:auto}
 .equip-card-info[role="button"]{cursor:pointer;border-radius:4px;outline:none}
-.equip-card-info[role="button"] .equip-card-title{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
-.equip-card-info[role="button"]:hover .equip-card-title,.equip-card-info[role="button"]:focus .equip-card-title{text-decoration-color:var(--gold2)}
+
 .compact-money-load{display:grid!important;grid-template-columns:minmax(58px,72px) 28px minmax(64px,82px) 28px minmax(58px,72px) repeat(4,minmax(72px,96px))!important;justify-content:start;width:max-content;max-width:100%;overflow-x:auto}
 .compact-money-load>div:not(.coin-arrows){min-width:0!important;padding:8px 10px!important}
 .coin-arrows{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px!important;background:transparent!important;border:none!important}
 .coin-arrows button{width:24px;height:19px;padding:0;border:1px solid #7f1d2d;background:#251017;color:#f0b44d;cursor:pointer;font-weight:900;line-height:1}
 .coin-arrows button:hover{background:#8f152a;color:#fff}
 .coin-arrows button:disabled{opacity:.28;filter:grayscale(1);cursor:not-allowed;background:#20232a;color:#777;border-color:#393d46}
-.item-details-card [data-item-text]{white-space:pre-line;line-height:1.55}
+
 .sheet-general-backpack-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;padding:14px!important;background:#090708!important;align-items:start!important}
 .sheet-general-backpack-list .backpack-compact-entry{display:block;padding:0;background:#151116;border:1px solid #493039;border-radius:8px;overflow:hidden;min-width:0;align-self:start}
 .sheet-general-backpack-list .backpack-compact-row{display:flex;align-items:center;gap:9px;padding:8px 9px 8px 12px;background:#151116;min-height:46px;cursor:pointer}
@@ -80,12 +79,12 @@ button[data-item-spend] {
   clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px)) !important;
 }
 .sheet-item-inline-details{display:block;width:100%;padding:0;border-top:1px solid var(--border);background:#090708;color:var(--muted);line-height:1.55}
-.sheet-item-inline-details .backpack-item{border:0;background:#151116}.sheet-item-inline-details .backpack-item-header{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border)}
-.sheet-item-inline-details .backpack-item-title{display:flex;align-items:center;gap:10px}.sheet-item-inline-details .backpack-item-title h3{margin:0;color:var(--text);font-size:.88rem}.sheet-item-inline-details .badges{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
-.sheet-item-inline-details .backpack-item-body{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(260px,1.3fr)}.sheet-item-inline-details .inventory-column,.sheet-item-inline-details .customization-column{padding:12px 14px}.sheet-item-inline-details .customization-column{border-left:1px solid var(--border)}
+.sheet-item-inline-details .backpack-item{border:0;background:#151116}
+.sheet-item-inline-details .badges{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+
 .sheet-item-inline-details p{margin:8px 0;white-space:pre-line}.sheet-item-inline-details .tag-row{display:flex;gap:6px;flex-wrap:wrap}
-.sheet-item-detail-metrics{display:grid;grid-template-columns:repeat(3,minmax(90px,1fr));gap:1px;margin:10px 0;background:var(--border)}.sheet-item-detail-metrics span{padding:9px 10px;background:#111015}.sheet-item-detail-metrics small{display:block;color:var(--dim);font-size:.55rem;text-transform:uppercase}.sheet-item-detail-metrics strong{display:block;margin-top:3px;color:var(--gold2)}
-@media(max-width:900px){.sheet-general-backpack-list{grid-template-columns:1fr!important}.sheet-item-inline-details .backpack-item-body{grid-template-columns:1fr}.sheet-item-inline-details .customization-column{border-left:0;border-top:1px solid var(--border)}}
+
+@media(max-width:900px){.sheet-general-backpack-list{grid-template-columns:1fr!important}}
 @media(max-width:760px){.compact-money-load{width:100%}.equipment-quick-actions{flex-wrap:wrap}}
 
 /* ==========================================================================
@@ -522,58 +521,6 @@ button[data-item-spend] {
 }
 
 /* Quadro de complicações de idade retraído */
-.age-complications-collapsed {
-  margin-top: 12px;
-  background: var(--panel, #110d0f) !important;
-  border: 1px solid var(--line, #4a252a) !important;
-  border-radius: 8px !important;
-  padding: 10px 14px !important;
-}
-
-.age-complications-collapsed-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.age-complications-collapsed-row .tag-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 4px;
-}
-
-.age-complications-collapsed-row .tag-row .tag {
-  background: var(--panel2, #181114) !important;
-  border: 1px solid var(--line, #4a252a) !important;
-  color: var(--gold, #e9ad59) !important;
-  font-family: 'Tormenta', Cinzel, serif !important;
-  font-size: 0.76rem !important;
-  font-weight: 700 !important;
-  padding: 3px 8px !important;
-  border-radius: 4px !important;
-  text-transform: uppercase !important;
-}
-
-.age-complications-collapsed-row .button {
-  min-height: 30px !important;
-  padding: 5px 12px !important;
-  font-size: 0.75rem !important;
-  background: var(--panel2, #181114) !important;
-  border: 1px solid var(--line, #4a252a) !important;
-  color: var(--cream, #f5eee6) !important;
-  border-radius: 6px !important;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.age-complications-collapsed-row .button:hover {
-  background: var(--line, #4a252a) !important;
-  border-color: var(--gold, #e9ad59) !important;
-  color: var(--gold2, #f5c879) !important;
-}
 
 /* Vitais Circulares Interativos (PV & PM) */
 .sheet-preview-vitals {
@@ -587,15 +534,6 @@ button[data-item-spend] {
   box-sizing: border-box !important;
   width: 100% !important;
   overflow: visible !important;
-}
-
-.sheet-vitals-toolbar {
-  position: absolute !important;
-  top: 14px !important;
-  right: 14px !important;
-  display: flex !important;
-  gap: 8px !important;
-  z-index: 2 !important;
 }
 
 .sheet-vitals-grid {
@@ -912,16 +850,6 @@ button[data-item-spend] {
   box-shadow: none !important;
 }
 
-.vital-btn-add-bright {
-  background: linear-gradient(135deg, #15803d, #22c55e) !important;
-  border-color: #4ade80 !important;
-  color: #ffffff !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
-  font-weight: 700 !important;
-  text-shadow: none !important;
-  animation: none !important;
-}
-
 .vital-pill-fill,
 .vital-fill-pv,
 .vital-fill-pm,
@@ -953,14 +881,6 @@ button[data-item-spend] {
 .button-vital-clear-temp:hover {
   background: #c2410c !important;
   border-color: #f97316 !important;
-}
-
-.vital-temp-control-row {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 8px !important;
-  margin-top: 4px !important;
 }
 
 .vital-temp-toggle-btn {
@@ -995,12 +915,8 @@ button[data-item-spend] {
   box-shadow: 0 0 8px rgba(255, 255, 255, 0.2) !important;
 }
 
-
-
-
 /* Retorno persistente para a Taverna integrada. */
-.forja-tavern-footer{position:fixed;bottom:0;left:0;right:0;z-index:9998;display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:10px 24px;background:#0d1117;border-top:1px solid #1a2230}
-.forja-tavern-footer .button{background:#991b1b;border:1px solid #b91c1c;color:#fff;font-weight:700;min-height:38px;padding:8px 20px}
+
 .tavern-choice-panel{padding-bottom:0}
 
 #arsenalViewContainer .sheet-shop-footer[hidden]{display:none!important}
@@ -1908,18 +1824,6 @@ body.stage-powers-active .panel:has(input[data-group="duende_presentes"]) > .pan
   font-weight: 800 !important;
 }
 
-.power-subcat-btn {
-  font-size: 0.8rem !important;
-  min-height: 32px !important;
-  padding: 6px 12px 6px 16px !important;
-  opacity: 0.92;
-}
-
-.power-subcat-btn:hover,
-.power-subcat-btn.active {
-  opacity: 1;
-}
-
 .power-main-content {
   flex: 1;
   min-height: 0;
@@ -2094,10 +1998,6 @@ body.stage-powers-active .stage-footer {
 .sheet-feature p {
   white-space: pre-line !important;
 }
-
-
-
-
 
 /* Padronização Rubra dos Botões de Ação do Rodapé */
 .footer-actions .button,

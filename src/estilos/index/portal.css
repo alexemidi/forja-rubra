@@ -428,20 +428,6 @@
   gap: 20px;
 }
 
-.landing-brand-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.landing-brand-badge .eyebrow {
-  margin: 0;
-  color: var(--red-hot);
-  font: 700 0.8rem/1 Arial, sans-serif;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
 .landing-logo-container .landing-main-title {
   position: absolute;
   width: 1px;
@@ -804,35 +790,6 @@
   background: rgba(9, 7, 8, 0.85);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(217, 168, 78, 0.2);
-}
-
-.portal-top-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.portal-top-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  font-family: 'Cinzel', serif;
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: #f7e0b5;
-  letter-spacing: 0.5px;
-  transition: color 0.15s ease;
-}
-
-.portal-top-brand:hover {
-  color: #fff;
-}
-
-.portal-top-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 
 

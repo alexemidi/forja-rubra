@@ -13,8 +13,7 @@
     "dev": "npm run build && node ferramentas/servidor.cjs 4300",
     "test:unit": "npm run test:ts && node -r ./ferramentas/ts-node-register.cjs testes/regras-puras.cjs && node -r ./ferramentas/ts-node-register.cjs testes/estado-inventario.cjs && node -r ./ferramentas/ts-node-register.cjs testes/operacoes-loja.cjs && node testes/nucleo-unificado.ts",
     "test:e2e": "playwright test",
-    "backup:rebuild": "node ferramentas/servidor.cjs 4200",
-    "backup:raiz": "node ferramentas/servidor.cjs 4174"
+    "emojis": "node ferramentas/scan-emojis.cjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
