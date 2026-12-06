@@ -141,9 +141,6 @@ function craftingCapabilities(){
 function currentItemChoice(){
   return initialItemPlan()[arsenalState().choiceIndex]||null;
 }
-function isSimpleChoice(){
-  return currentItemChoice()?.id==='simple';
-}
 function arsenalInitialData(mode){
   const saved=arsenalState(),profile=inventoryProfile(),storage={...saved.storage};
   storage[ARSENAL_PROFILES_KEY]=JSON.stringify({activeId:'ficha-ativa',profiles:[profile]});

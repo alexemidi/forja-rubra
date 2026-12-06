@@ -641,14 +641,6 @@ function mountRecord(partner){
  return {species,size:partner.mountSize||sizes[0],sizes,tier:partner.tier||partner.grau||'iniciante',id:partner.mountId};
 }
 function mountAssignmentActive(entry){return (state.partners||[]).some(p=>p.mountId&&(p.mountId===entry.mountPartnerId||p.mountId===entry.carriedByMountId));}
-function mountInventorySpaces(entry){
- const catalog=getEquipmentCatalog(),item=catalog.get(entry.itemId)||entry.itemSnapshot||entry,attached=entry.attachedItem||entry.engenhocaInfo?.attachedItem;
- let spaces=attached?Number(attached.espacos??catalog.get(attached.id)?.espacos??0)+1:Number(item.magico?.espacosFixos??catalog.get(item.magico?.baseItemId)?.espacos??entry.espacos??item.espacos??0);
- if(['comum','aventureiro','discreta','carga'].includes(RegrasMochilas.tipoMochila(entry.itemId,item.nome||'')))spaces=0;
- const improvements=new Map(DATA.inventoryLoadData.improvements.map(i=>[i.id,i]));
- for(const choice of entry.improvements||[]){if(choice.id==='material_especial'&&choice.materialId==='mitral')spaces=Math.max(1,spaces-1);for(const effect of improvements.get(choice.id)?.efeitos||[])if(effect.tipo==='reduzir_espacos_item')spaces=Math.max(Number(effect.minimo)||0,spaces-(Number(effect.valor)||0));}
- return Math.max(0,spaces)*Number(entry.quantity??1);
-}
 function mountGear(partner){return characterInventory().filter(e=>e.mountPartnerId===partner.mountId);}
 function activeMountContext(requireGuided=false,heroSize=null){
  const p=(state.partners||[]).find(p=>p.mounted);if(!p)return null;
@@ -772,4 +764,3 @@ document.addEventListener('click',event=>{
   toast('Item retirado da montaria.');
  }
 });
-function sheetSkillResult(id,trained){const restricted=['adestramento','atuacao','conhecimento','guerra','jogatina','ladinagem','misticismo','nobreza','oficio','pilotagem','religiao'];return !trained&&restricted.includes(String(id).split(':')[0])?'<span aria-label="Exige treinamento" style="color:var(--red,#ef4444);font-weight:700">—</span>':calculatedSkillTotal(id)}

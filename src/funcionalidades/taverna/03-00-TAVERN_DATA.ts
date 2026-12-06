@@ -70,7 +70,6 @@ let tavernState = {
   tattoosCount: 0
 };
 
-const CANONICAL_PARTNER_ITEMS = [];
 
 // Prepared items
 const CANONICAL_POTION_SERVICE = {

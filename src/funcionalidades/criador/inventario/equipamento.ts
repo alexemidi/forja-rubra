@@ -532,9 +532,6 @@ function equippedWeaponRecord(){
   const isWeapon=item?.tipo==='arma'||item?.tipo==='esoterico'||item?.categoriaId==='esoterico'||entry.tipo==='arma'||entry.tipo==='engenhoca'||entry.isEngenhoca||entry.formaUso==='empunhada'||att?.tipo==='arma';
   return isWeapon?{entry,item:(item||entry)}:null;
 }
-function equippedWeaponItem(){return equippedWeaponRecord()?.item||null}
-
-/** Retorna a entrada e item da arma ou engenhoca equipada na outra mão, ou null se desocupada. */
 function equippedOffhandRecord(){
   const eq=equipmentState(),catalog=getEquipmentCatalog(),inventory=characterInventory();
   if(!eq.offhandId||eq.offhandId==='none')return null;

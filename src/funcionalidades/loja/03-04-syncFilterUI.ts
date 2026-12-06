@@ -315,9 +315,6 @@ function sanitizeInstanceImprovements(instance, item) {
   instance.improvements = clean;
 }
 
-function selectedImprovementIds(instance) {
-  return new Set((instance.improvements || []).map(function(choice) { return choice.id; }));
-}
 
 const APARATOS_CANONICOS_IDS_REF = [
   'captador_de_luz',

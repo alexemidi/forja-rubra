@@ -96,16 +96,6 @@ function getNextLinearStep(currentStep){
   return Math.min(10, s);
 }
 
-function findFirstPendingPhase(){
-  for(let s = 1; s <= 10; s++){
-    if(typeof shouldSkipPhase === 'function' && shouldSkipPhase(s)) continue;
-    const missing = typeof missingChoices === 'function' ? missingChoices(s) : [];
-    if(!phaseIsComplete(s) || (Array.isArray(missing) && missing.length > 0)){
-      return s;
-    }
-  }
-  return null;
-}
 
 function isEditingFinishedSheet(){
   return Boolean(state.isEditingFinishedSheet || state.editingCharacter);
@@ -414,9 +404,6 @@ document.getElementById('resetButton')?.addEventListener('click',async()=>{
   toast('Nova ficha iniciada.');
 });
 document.getElementById('exportButton')?.addEventListener('click',()=>{const blob=new Blob([JSON.stringify({schema:'forja-heroi-t20-v2',exportedAt:new Date().toISOString(),character:state},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(slug(state.identity.characterName)||'ficha-t20')+'.json';a.click();URL.revokeObjectURL(a.href);toast('Ficha exportada em JSON.')});
-function bindDeitySearch(){const input=document.getElementById('deitySearch');if(!input)return;input.addEventListener('input',()=>{const q=slug(input.value);document.querySelectorAll('.deity-card').forEach(card=>card.classList.toggle('hidden',q&&!slug(card.textContent).includes(q)))})}
-
-// Complementos para escolhas encadeadas e casos raciais especiais.
 classChoiceDescriptors=function(cls){
   const descriptors=[];
   (cls?.habilidades||[]).filter(ability=>Number(ability.nivel)===1).forEach(ability=>{

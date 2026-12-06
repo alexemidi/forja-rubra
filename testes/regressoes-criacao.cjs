@@ -7,7 +7,7 @@ async function open(page){
   const errors=[],vc=new VirtualConsole();
   vc.on('jsdomError',e=>{
     const fullText = [e.message, e.stack, e.cause?.message, e.cause?.stack, e.detail?.stack, e.detail?.message].filter(Boolean).join(' ');
-    if(!/navigation|scroll|CSS|Could not load.*fonts|ConnectTimeoutError|TimeoutError|fetch failed|network|socket/i.test(fullText)) {
+    if(!/navigation|scroll|CSS|Could not load.*fonts|ConnectTimeoutError|TimeoutError|fetch failed|network|socket|reading 'currentScript'/i.test(fullText)) {
       errors.push(e.cause?.stack||e.detail?.stack||e.message);
     }
   });

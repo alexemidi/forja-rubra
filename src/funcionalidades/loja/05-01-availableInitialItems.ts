@@ -197,62 +197,7 @@ duplicateChoiceModal.addEventListener('click',event=>{
   const cancelBtn=event.target.closest?.('[data-action="dup-cancel"]');
   if(cancelBtn){event.preventDefault();event.stopImmediatePropagation();const cb=pendingDuplicateCallback;pendingDuplicateCallback=null;closeModal(duplicateChoiceModal);duplicateChoiceModal.hidden=true;duplicateChoiceModal.style.display='none';if(cb)cb(false);return}
 });
-function confirmDuplicateChoice(item,onConfirm,onCancel){
-  const currentBackpack=activeCharacterProfile()?.backpack||backpackItems;
-  const existing=currentBackpack.find(entry=>entry.itemId===item.id);
-  const currentQty=existing?(Number(existing.quantity)||1):1;
-  const newQty=currentQty+1;
-  duplicateChoiceModal.querySelector('#dupChoiceBody').innerHTML='<p>Você já possui <strong>'+escapeHtml(item.nome)+'</strong> em seu inventário ('+currentQty+' '+(currentQty>1?'unidades':'unidade')+').</p><p style="margin-top:8px">Deseja manter esta escolha e adicionar mais uma unidade (ficando com <strong>Qtd: '+newQty+'</strong> ocupando '+newQty+' espaços no total), ou prefere escolher outro item?</p>';
-  duplicateChoiceModal.querySelector('[data-action="dup-confirm"]').textContent='Manter e adicionar (Qtd '+newQty+')';
-  pendingDuplicateCallback=function(accepted){if(accepted){if(onConfirm)onConfirm()}else{if(onCancel)onCancel()}};
-  openModal(duplicateChoiceModal);
-  duplicateChoiceModal.hidden=false;
-  duplicateChoiceModal.style.display='grid';
-}
 
-const seenBudgetModals = new Set();
-function getBudgetModalContent(maxBudget, choiceTitle){
-  if(maxBudget === 1000){
-    return '<p style="line-height:1.6;margin-bottom:12px">Você possui um <strong>orçamento concedido de até T$ 1.000</strong> por <strong>'+escapeHtml(choiceTitle||'Herança')+'</strong>.</p>'+
-      '<ul style="margin:0 0 16px 20px;padding:0;line-height:1.7;color:var(--text)">'+
-      '<li>Você pode escolher <strong>qualquer item</strong> do catálogo com preço de até <strong>T$ 1.000</strong> sem melhorias.</li>'+
-      '<li>Ou pode escolher um item de até <strong>T$ 700</strong> e adicionar <strong>1 melhoria</strong> com o ícone de martelo (<strong>Melhorias</strong>) (+T$ 300 = até T$ 1.000).</li>'+
-      '<li style="color:var(--muted)"><em>Materiais especiais não estão disponíveis pois o custo mínimo (T$ 1.500) ultrapassa o orçamento concedido.</em></li>'+
-      '</ul>'+
-      '<p style="font-size:0.85rem;color:var(--muted);margin:0">Use a busca e os filtros avançados normalmente para navegar por todas as abas de itens.</p>';
-  }
-  if(maxBudget === 2000){
-    return '<p style="line-height:1.6;margin-bottom:12px">Você possui um <strong>orçamento concedido de até T$ 2.000</strong> para <strong>'+escapeHtml(choiceTitle||'esta escolha')+'</strong>.</p>'+
-      '<ul style="margin:0 0 16px 20px;padding:0;line-height:1.7;color:var(--text)">'+
-      '<li>Você pode escolher <strong>qualquer item</strong> do catálogo com preço de até <strong>T$ 2.000</strong> sem melhorias.</li>'+
-      '<li>Ou escolher um item de até <strong>T$ 1.700</strong> e adicionar <strong>1 melhoria</strong> com o ícone de martelo (<strong>Melhorias</strong>) (+T$ 300 = até T$ 2.000).</li>'+
-      '<li>Ou escolher um item de até <strong>T$ 200</strong> com <strong>material especial de T$ 1.500</strong> (+T$ 300 da melhoria = T$ 2.000 no total).</li>'+
-      '</ul>'+
-      '<p style="font-size:0.85rem;color:var(--muted);margin:0">Use a busca e os filtros avançados normalmente para navegar por todas as abas de itens.</p>';
-  }
-  if(maxBudget === 500){
-    return '<p style="line-height:1.6;margin-bottom:12px">Você possui um <strong>orçamento concedido de até T$ 500</strong> para <strong>'+escapeHtml(choiceTitle||'esta escolha')+'</strong>.</p>'+
-      '<ul style="margin:0 0 16px 20px;padding:0;line-height:1.7;color:var(--text)">'+
-      '<li>Você pode escolher <strong>qualquer item</strong> do catálogo com preço de até <strong>T$ 500</strong> sem melhorias.</li>'+
-      '<li>Ou escolher um item de até <strong>T$ 200</strong> e adicionar <strong>1 melhoria</strong> com o ícone de martelo (<strong>Melhorias</strong>) (+T$ 300 = T$ 500 no total).</li>'+
-      '</ul>'+
-      '<p style="font-size:0.85rem;color:var(--muted);margin:0">Use a busca e os filtros avançados normalmente para navegar por todas as abas de itens.</p>';
-  }
-  if(!Number.isFinite(maxBudget)){
-    return '<p style="line-height:1.6;margin-bottom:12px">Você possui direito a <strong>'+escapeHtml(choiceTitle||'esta escolha')+'</strong> sem limite de orçamento.</p>'+
-      '<ul style="margin:0 0 16px 20px;padding:0;line-height:1.7;color:var(--text)">'+
-      '<li>Você pode escolher <strong>qualquer item</strong> do catálogo de qualquer valor.</li>'+
-      '<li>Adicione as melhorias permitidas diretamente com o ícone de martelo (<strong>Melhorias</strong>).</li>'+
-      '</ul>'+
-      '<p style="font-size:0.85rem;color:var(--muted);margin:0">Use a busca e os filtros avançados normalmente para navegar por todas as abas de itens.</p>';
-  }
-  return '<p style="line-height:1.6;margin-bottom:12px">Você possui um <strong>orçamento concedido de até T$ '+formatCurrencyValue(maxBudget, '')+'</strong> para <strong>'+escapeHtml(choiceTitle||'esta escolha')+'</strong>.</p>'+
-    '<ul style="margin:0 0 16px 20px;padding:0;line-height:1.7;color:var(--text)">'+
-    '<li>Você pode escolher qualquer item do catálogo com preço de até <strong>T$ '+formatCurrencyValue(maxBudget, '')+'</strong>.</li>'+
-    '<li>Se o item suportar melhorias e o valor total com a melhoria (+T$ 300) não exceder o teto, use o ícone de martelo (<strong>Melhorias</strong>).</li>'+
-    '</ul>'+
-    '<p style="font-size:0.85rem;color:var(--muted);margin:0">Use a busca e os filtros avançados normalmente para navegar por todas as abas de itens.</p>';
-}
 
 let centerNoticeTimer = null;
 const warnedBudgetChoices = new Set();
@@ -417,18 +362,8 @@ function notifyChoiceStepIfNeeded(choice){
   if(info) showCenterChoiceNotice(info);
 }
 
-function openBudgetExplanationModal(choice){
-  // Desativado: substituído por showCenterChoiceNotice
-}
 
-function ensureBudgetExplanationModal(choice){
-  // Desativado: substituído por showCenterChoiceNotice
-}
 
-function injectBudgetInfoButton(choice){
-  const btn = document.getElementById('budgetRulesBtn');
-  if(btn) btn.style.display = 'none';
-}
 
 applyFilters=function(loadMore){
   if(arsenalInitialState.mode!=='initial'){

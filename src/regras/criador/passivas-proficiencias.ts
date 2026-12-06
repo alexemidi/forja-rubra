@@ -489,7 +489,6 @@ function automaticStartingGrants(){
     });
   return grants;
 }
-function automaticStartingItems(){return automaticStartingGrants().map(grant=>grant.name)}
 function parseOriginMoneyText(name){
   const str=String(name||'').trim();
   const diceMatch=str.match(/^t\$\s*(\d+)d(\d+)/i);

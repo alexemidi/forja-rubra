@@ -18,11 +18,3 @@ export type ModificadoresAtributo = Partial<Record<AtributoChave, number>>;
 
 export type CustosCompraAtributo = Record<number, number>;
 
-export const ATRIBUTOS_ORDEM: readonly AtributoChave[] = Object.freeze([
-  'for',
-  'des',
-  'con',
-  'int',
-  'sab',
-  'car',
-]);

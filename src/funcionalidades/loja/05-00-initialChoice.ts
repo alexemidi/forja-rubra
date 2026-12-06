@@ -1040,65 +1040,7 @@ function artesaoWorkshopCardHtml() {
   '</article>';
 }
 
-function cozinheiroWorkshopCardHtml() {
-  return '<article class="item-card cozinheiro-special-card" style="border: 1px solid #16a34a; background: #0c1118; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45); border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; height: 100%; min-height: auto; max-height: none; box-sizing: border-box; overflow: visible;">' +
-    '<div class="card-header" style="padding: 12px 16px; border-bottom: 1px solid #1a2332; background: #0d1e13; display: flex; justify-content: space-between; align-items: center;">' +
-      '<div class="title-row" style="display: flex; align-items: center; gap: 10px;">' +
-        '<span class="item-icon" aria-hidden="true" style="font-size: 1.25rem; display: inline-flex; align-items: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#86efac" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg></span>' +
-        '<h3 class="item-title" style="margin: 0; font-size: 1.02rem; color: #86efac; font-family: Cinzel, serif;">Cozinha de Campanha do Mestre-Cuca</h3>' +
-      '</div>' +
-      '<div class="badges" style="display: flex; gap: 6px;">' +
-        '<span class="badge" style="background: rgba(22, 163, 74, 0.2); color: #86efac; border: 1px solid rgba(22, 163, 74, 0.45); font-size: 0.7rem; text-transform: uppercase;">Ofício (Cozinheiro)</span>' +
-      '</div>' +
-    '</div>' +
-    '<div class="item-stats" style="padding: 10px 14px; font-size: 0.78rem; color: #94a3b8; display: grid; grid-template-columns: repeat(2, minmax(110px, 1fr)); gap: 8px; border-bottom: 1px solid #1a2332;">' +
-      '<div><strong>Custo MP:</strong> Matéria-prima = ⅓ do Preço</div>' +
-      '<div><strong>Fabricação:</strong> CD 15 (rações) · CD 20 (pratos especiais)</div>' +
-      '<div><strong>Tempo:</strong> 1 dia</div>' +
-      '<div><strong>Especialidade:</strong> Alimentos e preparados revigorantes</div>' +
-    '</div>' +
-    '<div class="card-body" style="padding: 14px 16px; font-size: 0.82rem; line-height: 1.5; color: #cbd5e1; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">' +
-      '<div class="workshop-block">' +
-        '<strong style="color: #f1f5f9; display: block; margin-bottom: 4px; font-size: 0.84rem;">Culinária de Campanha e Banquetes:</strong>' +
-        '<div style="color: #94a3b8; line-height: 1.45;">Preparo de rações especiais, elixires culinários e pratos finos que restauram vigor e concedem bônus temporários aos heróis.</div>' +
-      '</div>' +
-    '</div>' +
-    '<div class="card-actions" style="padding: 12px 16px; background: #0a0e16; border-top: 1px solid #1a2332; display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-shrink: 0; margin-top: auto;">' +
-      '<button class="acquire-button" type="button" onclick="const div=document.querySelector(\'.workshop-divider\');if(div){div.scrollIntoView({behavior:\'smooth\',block:\'start\'});}" style="background: linear-gradient(135deg, #16a34a, #15803d); border: 1px solid #4ade80; color: #ffffff; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.82rem;">Preparar Refeição</button>' +
-    '</div>' +
-  '</article>';
-}
 
-function genericaWorkshopCardHtml(secKey, sec) {
-  const title = sec?.title || 'Oficina de Manufatura';
-  return '<article class="item-card generic-workshop-special-card" style="border: 1px solid #2a374a; background: #0c1118; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45); border-radius: 8px; display: flex; flex-direction: column; justify-content: space-between; height: 100%; min-height: auto; max-height: none; box-sizing: border-box; overflow: visible;">' +
-    '<div class="card-header" style="padding: 12px 16px; border-bottom: 1px solid #1a2332; background: #131c28; display: flex; justify-content: space-between; align-items: center;">' +
-      '<div class="title-row" style="display: flex; align-items: center; gap: 10px;">' +
-        '<span class="item-icon" aria-hidden="true" style="font-size: 1.25rem; display: inline-flex; align-items: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span>' +
-        '<h3 class="item-title" style="margin: 0; font-size: 1.02rem; color: #d4af37; font-family: Cinzel, serif;">Bancada de ' + escapeHtml(title) + '</h3>' +
-      '</div>' +
-      '<div class="badges" style="display: flex; gap: 6px;">' +
-        '<span class="badge" style="background: #182230; color: #cbd5e1; border: 1px solid #28364b; font-size: 0.7rem; text-transform: uppercase;">Manufatura T20</span>' +
-      '</div>' +
-    '</div>' +
-    '<div class="item-stats" style="padding: 10px 14px; font-size: 0.78rem; color: #94a3b8; display: grid; grid-template-columns: repeat(2, minmax(110px, 1fr)); gap: 8px; border-bottom: 1px solid #1a2332;">' +
-      '<div><strong>Custo MP:</strong> Matéria-prima = ⅓ do Preço</div>' +
-      '<div><strong>Fabricação:</strong> CD 15 ou CD 20 de Manufatura</div>' +
-      '<div><strong>Tempo:</strong> 1 semana</div>' +
-      '<div><strong>Regra:</strong> Tormenta20 p. 121</div>' +
-    '</div>' +
-    '<div class="card-body" style="padding: 14px 16px; font-size: 0.82rem; line-height: 1.5; color: #cbd5e1; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">' +
-      '<div class="workshop-block">' +
-        '<strong style="color: #f1f5f9; display: block; margin-bottom: 4px; font-size: 0.84rem;">Produção Mundana Especializada:</strong>' +
-        '<div style="color: #94a3b8; line-height: 1.45;">Criação de itens artesanais de alta qualidade com desconto de ⅓ do preço em matérias-primas e aprimoramento de equipamentos existentes.</div>' +
-      '</div>' +
-    '</div>' +
-    '<div class="card-actions" style="padding: 12px 16px; background: #0a0e16; border-top: 1px solid #1a2332; display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-shrink: 0; margin-top: auto;">' +
-      '<button class="acquire-button" type="button" onclick="window.__workshopBackpackExpanded=true;const b=document.getElementById(\'workshopBackpackContent\');const btn=document.getElementById(\'toggleWorkshopBackpackBtn\');if(b){b.style.display=\'\';if(btn)btn.textContent=\'Recolher Mochila\';b.scrollIntoView({behavior:\'smooth\',block:\'nearest\'});}" style="background: #1e293b; border: 1px solid #475569; color: #f1f5f9; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.82rem;">Ver Mochila</button>' +
-      '<button class="acquire-button" type="button" onclick="const div=document.querySelector(\'.workshop-divider\');if(div){div.scrollIntoView({behavior:\'smooth\',block:\'start\'});}" style="background: linear-gradient(135deg, #1e293b, #334155); border: 1px solid #64748b; color: #ffffff; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.82rem;">Fabricar Novo Item</button>' +
-    '</div>' +
-  '</article>';
-}
 
 function resolverInteligenciaHeroiAtivo() {
   if (typeof window !== 'undefined' && window.ForjaTopBar && typeof window.ForjaTopBar.obterDadosHeroiAtivo === 'function') {
@@ -2460,12 +2402,6 @@ updateTitle = function() {
 };
 syncCartUI=function(){baseSyncCartUI();syncEmbeddedShopActions();postArsenal('cart-count',{count:cartItems.reduce((sum,entry)=>sum+entry.quantity,0)})};
 function starterKey(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/^\s*(?:uma?|\d+)\s+/,'').replace(/[^a-z0-9]+/g,' ').trim()}
-function initialItemFacts(item){
-  if(!item.arma)return '';
-  const values=['Dano '+(item.arma.dano?.principal||'—'),'Crítico '+formatCritical(item.arma.critico),...(item.arma.tipoDanoIds||[]).map(id=>DAMAGE_LABELS[id]||humanize(id))];
-  if(item.arma.alcanceId)values.push('Alcance '+(RANGE_LABELS[item.arma.alcanceId]||humanize(item.arma.alcanceId)));
-  return values.map(value=>'<span>'+escapeHtml(value)+'</span>').join('');
-}
 if(typeof ITEM_CHOICE_DEFINITIONS!=='undefined'&&ITEM_CHOICE_DEFINITIONS.colecao_de_livros){
   if(!ITEM_CHOICE_DEFINITIONS.colecao_de_livros.fields.some(f=>f.id==='customName')){
     ITEM_CHOICE_DEFINITIONS.colecao_de_livros.fields.unshift({

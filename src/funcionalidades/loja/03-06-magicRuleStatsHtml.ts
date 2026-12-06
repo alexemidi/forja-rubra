@@ -17,38 +17,7 @@ function magicRuleStatsHtml(category, value, office) {
   }).join('') + '</div>';
 }
 
-function enchantmentDetailsHtml(instance, item) {
-  const value = entryValueInfo(instance, item);
-  const descriptions = instance.enchantments.map(function(id) {
-    const enchantment = enchantmentById.get(id);
-    return enchantment
-      ? '<p class="improvement-description"><strong>' + escapeHtml(enchantment.nome) + '.</strong> ' + escapeHtml(enchantment.descricao) + '</p>'
-      : '';
-  }).join('');
-  if (!value.enchantmentCount) {
-    return '<div class="improvement-details"><p class="magic-note">Escolha até três encantos. Um encanto torna o item menor, dois o tornam médio e três o tornam maior. Energética, Lancinante, Magnífica e Guardião contam como dois encantos.</p></div>';
-  }
-  const pricing = 'Encantos: +' + formatCurrencyValue(value.enchantmentSurcharge, value.currency) +
-    '. O preço final já soma item base, melhorias, material e encantos. Bônus iguais fornecidos por encantos não se acumulam.';
-  const permanence = 'Os PM sacrificados são perdidos permanentemente e retornam apenas se o criador destruir o item; o mestre pode permitir um ingrediente raro no lugar dos PM. Quando não está em uso, o item faz seus próprios testes de resistência com o bônus indicado. Em uso, pode usar esse valor ou o do portador.';
-  return '<div class="improvement-details">' + descriptions + magicRuleStatsHtml(value.magicCategory, value, '') +
-    '<p class="improvement-cost-note">' + escapeHtml(pricing) + '</p><p class="magic-note">' + escapeHtml(permanence) + '</p></div>';
-}
 
-function enchantmentEditorHtml(instance, item) {
-  const available = enchantments.some(function(enchantment) { return enchantmentAppliesToItem(enchantment, item); });
-  if (!available) return '';
-  const maxAllowedEncs = typeof getMaxAllowedEnchantments === 'function' ? getMaxAllowedEnchantments() : MAX_ENCHANTMENTS;
-  const effectiveMax = Math.max(1, maxAllowedEncs || 1);
-  const shouldOpen = openEnchantmentPanels.has(instance.instanceId) || instance.enchantments.length > 0;
-  const slots = Array.from({ length: effectiveMax }, function(_, slotIndex) {
-    return '<div class="improvement-field"><label>' + (slotIndex + 1) + 'º encanto</label>' +
-      enchantmentOptionsHtml(instance, item, slotIndex) + '</div>';
-  }).join('');
-  return '<details class="enchantments-panel" data-instance-id="' + escapeHtml(instance.instanceId) + '"' + (shouldOpen ? ' open' : '') + '>' +
-    '<summary><span>Encantos</span><span class="improvement-counter">' + enchantmentSlotsUsed(instance.enchantments) + '/' + effectiveMax + '</span></summary>' +
-    '<div class="improvement-editor"><div class="improvement-slots">' + slots + '</div>' + enchantmentDetailsHtml(instance, item) + '</div></details>';
-}
 
 function purchaseUpgradeButtons(item) {
   if (!item || item.id === 'instrumentos_de_oficio' || isNamedFixedMagicItem(item) || (typeof isAparatoItem === 'function' && isAparatoItem(item))) return '';
@@ -692,16 +661,6 @@ function specificMagicHtml(instance, item) {
   return '<div class="specific-composition">' + base + (sections ? '<div class="specific-fixed-grid">' + sections + '</div>' : '') + liturgicalRules + '</div>';
 }
 
-function ammoCounterHtml(instance, item) {
-  const packageSize = ammoPackageSize(item);
-  if (!packageSize) return '';
-  const maximum = instance.quantity * packageSize;
-  const remaining = Math.max(0, Math.min(maximum, Number(instance.ammoRemaining) || 0));
-  return '<div class="ammo-row"><span class="quantity-label">Munição restante</span><div class="ammo-counter">' +
-    '<button type="button" data-action="use-ammo" aria-label="Gastar uma unidade"' + (remaining <= 0 ? ' disabled' : '') + '>−</button>' +
-    '<output>' + remaining + ' / ' + maximum + '</output>' +
-    '<button type="button" data-action="restore-ammo" aria-label="Recuperar uma unidade"' + (remaining >= maximum ? ' disabled' : '') + '>+</button></div></div>';
-}
 
 function backpackItemHtml(instance) {
   const originalItem = itemById.get(instance.itemId);

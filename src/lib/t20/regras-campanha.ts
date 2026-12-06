@@ -44,23 +44,6 @@ export const MODIFICADORES_IDADE_BASICO: Record<FaixaIdadeBasico, Record<string,
   velho:  { for: -3, des: -3, con: -3, int: 2, sab: 2, car: 2 }
 });
 
-export const DESCRICOES_IDADE_BASICO: Record<FaixaIdadeBasico, { nome: string; idadeMin: number; descricao: string }> = Object.freeze({
-  adulto: {
-    nome: 'Adulto',
-    idadeMin: 18,
-    descricao: 'No auge da forma física e mental. Não recebe modificadores de idade.'
-  },
-  maduro: {
-    nome: 'Maduro (45+ Anos)',
-    idadeMin: 45,
-    descricao: 'For –1, Des –1, Con –1, Int +1, Sab +1, Car +1.'
-  },
-  velho: {
-    nome: 'Velho (70+ Anos)',
-    idadeMin: 70,
-    descricao: 'For –3, Des –3, Con –3, Int +2, Sab +2, Car +2 (cumulativo com Maduro). Longevidade máxima: 70 + 2d20 anos.'
-  }
-});
 
 /**
  * Obtém ou inicializa o objeto de regras da campanha no estado da ficha.

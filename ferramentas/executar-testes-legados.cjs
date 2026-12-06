@@ -52,22 +52,23 @@ const tests = [
   'testes/poderes-lote4.cjs',
   'testes/poderes-lote5.cjs',
   'testes/poderes-lote6.cjs',
-  'testes/loja-compra-intermediaria.cjs'
+  'testes/loja-compra-intermediaria.cjs',
+  'testes/codigo-compartilhamento.cjs'
 ];
 
 console.log(`Executando ${tests.length} suítes de testes legados com suporte a TypeScript...`);
-let passed = 0;
+const failures = [];
 for (const testFile of tests) {
   try {
-    execSync(`node -r ./ferramentas/ts-node-register.cjs ${testFile}`, {
-      cwd: root,
-      stdio: 'inherit'
-    });
-    passed++;
-  } catch (err) {
-    console.error(`\n❌ Falha no teste: ${testFile}`);
-    process.exit(1);
+    execSync(`node -r ./ferramentas/ts-node-register.cjs ${testFile}`, { cwd: root, stdio: 'inherit' });
+  } catch {
+    failures.push(testFile);
+    console.error(`\nFalha no teste: ${testFile}`);
   }
 }
 
-console.log(`\n🎉 SUCESSO: Todas as ${passed} suítes de testes foram aprovadas!`);
+if (failures.length) {
+  console.error(`\n${failures.length} de ${tests.length} suítes falharam:\n- ${failures.join('\n- ')}`);
+  process.exit(1);
+}
+console.log(`\nTodas as ${tests.length} suítes de testes foram aprovadas.`);

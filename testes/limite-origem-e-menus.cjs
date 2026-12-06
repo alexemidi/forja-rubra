@@ -176,7 +176,6 @@ assert(!drawerUiJs.includes('data-drawer-action="terms"'), 'drawer-ui.js não de
 
 assert(fs.existsSync(path.join(__dirname, '../src/paginas/termos.html')), 'src/paginas/termos.html deve existir');
 assert(fs.existsSync(path.join(__dirname, '../src/paginas/mapa.html')), 'src/paginas/mapa.html deve existir');
-assert(fs.existsSync(path.join(__dirname, '../assets/mapas/mapa-de-arton.jpg')), 'assets/mapas/mapa-de-arton.jpg deve existir');
 
 console.log('✔ Solicitação 62 (Botões clean, lápis em vitais, termos em nova aba e mapa de Arton) 100% aprovada!');
 

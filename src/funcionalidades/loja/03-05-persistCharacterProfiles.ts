@@ -54,9 +54,6 @@ function formatCritical(critical) {
   return margin + ',' + multiplier + 'x';
 }
 
-function statTile(label, value) {
-  return '<div class="item-stat"><span class="stat-name">' + escapeHtml(label) + '</span><span class="stat-data">' + escapeHtml(value == null || value === '' ? '—' : value) + '</span></div>';
-}
 
 function itemStats(item) {
   const stats = [];
@@ -142,16 +139,6 @@ function itemChoiceFieldsHtml(item, rawOptions) {
   return '<div class="item-choice-panel"><span class="item-choice-title">Escolhas deste item</span><div class="item-choice-grid">' + fields + '</div></div>';
 }
 
-function configuredOptionsSummaryHtml(holder, item) {
-  const definition = ITEM_CHOICE_DEFINITIONS[item.id];
-  if (!definition) return '';
-  const options = normalizeItemOptions(item.id, holder && holder.options);
-  const rows = definition.fields.map(function(field) {
-    const value = field.type === 'select' ? itemChoiceLabel(item.id, field.id, options[field.id]) : options[field.id];
-    return value ? '<span><strong>' + escapeHtml(field.label) + ':</strong> ' + escapeHtml(value) + '</span>' : '';
-  }).filter(Boolean).join('');
-  return rows ? '<div class="configured-options">' + rows + '</div>' : '';
-}
 
 function configuredItemName(instance, item) {
   const options = normalizeItemOptions(item.id, instance && instance.options);
@@ -290,28 +277,6 @@ function buildItemCard(originalItem) {
     '<div class="card-actions">' + primaryAction + acquisitionStatus + '</div></div></article>';
 }
 
-function improvementOptionsHtml(instance, item, slotIndex) {
-  const current = instance.improvements[slotIndex] && instance.improvements[slotIndex].id || '';
-  const otherIds = new Set(instance.improvements.filter(function(choice, index) {
-    return index !== slotIndex && choice && choice.id;
-  }).map(function(choice) { return choice.id; }));
-  const options = improvements.filter(function(improvement) {
-    return improvementAppliesToItem(improvement, item);
-  }).map(function(improvement) {
-    const combinedIds = new Set(otherIds);
-    combinedIds.add(improvement.id);
-    let reason = '';
-    if (otherIds.has(improvement.id)) reason = 'já escolhida';
-    else if (!requirementsMet(improvement, combinedIds)) reason = 'requer ' + improvementRequirementLabel(improvement);
-    else if (improvementsConflict(improvement, otherIds)) reason = 'incompatível';
-    const disabled = reason && improvement.id !== current;
-    return '<option value="' + escapeHtml(improvement.id) + '"' +
-      (improvement.id === current ? ' selected' : '') + (disabled ? ' disabled' : '') + '>' +
-      escapeHtml(improvement.nome + (reason && improvement.id !== current ? ' (' + reason + ')' : '')) + '</option>';
-  }).join('');
-  return '<select class="improvement-select" data-action="improvement" data-slot="' + slotIndex + '" aria-label="' +
-    (slotIndex + 1) + 'ª melhoria"><option value="">Nenhuma</option>' + options + '</select>';
-}
 
 const BASE_MATERIAL_SUMMARIES = {
   aco_rubi: {
@@ -371,20 +336,6 @@ function materialSummary(material, item) {
   return '';
 }
 
-function materialFieldHtml(instance, item) {
-  const choice = (instance.improvements || []).find(function(entry) { return entry.id === 'material_especial'; });
-  if (!choice) return '';
-  const options = materialOptionsForItem(item).map(function(material) {
-    const info = getMaterialCostInfo(material, item);
-    const costLabel = info.known ? ' (+' + formatCurrencyValue(info.value, 'T$') + ')' : ' (raro · sem preço de venda)';
-    return '<option value="' + escapeHtml(material.id) + '"' + (material.id === choice.materialId ? ' selected' : '') + '>' +
-      escapeHtml(material.nome + costLabel) + '</option>';
-  }).join('');
-  return '<div class="improvement-field material-field"><label>Material especial</label>' +
-    '<select class="improvement-select" data-action="material" aria-label="Material especial" required>' +
-      '<option value=""' + (!choice.materialId ? ' selected' : '') + '>Escolha o material…</option>' + options + '</select>' +
-    '<small class="material-availability-note">Materiais sem preço são raros: só podem ser vendidos com autorização do mestre ou recebidos como recompensa.</small></div>';
-}
 
 function materialSelectionStatus(instance, item) {
   const choice = (instance.improvements || []).find(function(entry) { return entry.id === 'material_especial'; });
@@ -395,58 +346,4 @@ function materialSelectionStatus(instance, item) {
   return { complete: Boolean(material && info && info.applicable), rare: Boolean(info && info.applicable && !info.known) };
 }
 
-function improvementDetailsHtml(instance, item) {
-  const value = entryValueInfo(instance, item);
-  const descriptions = (instance.improvements || []).map(function(choice) {
-    const improvement = improvementById.get(choice.id);
-    if (!improvement) return '';
-    let name = improvement.nome;
-    let summary = improvement.resumo || '';
-    if (choice.id === 'material_especial' && choice.materialId) {
-      const material = materialById.get(choice.materialId);
-      if (material) {
-        name += ': ' + material.nome;
-        const specificSummary = materialSummary(material, item);
-        if (specificSummary) summary = specificSummary;
-      }
-    }
-    return '<p class="improvement-description"><strong>' + escapeHtml(name) + '.</strong> ' + escapeHtml(summary) + '</p>';
-  }).join('');
-  const count = instance.improvements.length;
-  const cost = count
-    ? 'Custo de item superior: +' + formatCurrencyValue(value.surcharge, value.currency) +
-      '. Modificador na CD de fabricação: +' + value.craftBonus + '.'
-    : 'Escolha até quatro melhorias. O custo superior é calculado pela quantidade escolhida.';
-  const unknown = value.unknownMaterials
-    ? ' Este material é raro, não possui preço de venda e exige autorização do mestre ou deve ser recebido como recompensa.'
-    : '';
-  return '<div class="improvement-details">' + descriptions +
-    '<p class="improvement-cost-note">' + escapeHtml(cost + unknown) + '</p></div>';
-}
 
-function enchantmentOptionsHtml(instance, item, slotIndex) {
-  const current = instance.enchantments[slotIndex] || '';
-  const otherIds = new Set(instance.enchantments.filter(function(id, index) {
-    return index !== slotIndex && id;
-  }));
-  const options = enchantments.filter(function(enchantment) {
-    return enchantmentAppliesToItem(enchantment, item);
-  }).map(function(enchantment) {
-    const selectedIds = new Set(otherIds);
-    selectedIds.add(enchantment.id);
-    let reason = '';
-    if (otherIds.has(enchantment.id)) reason = 'já escolhido';
-    else if (enchantmentsConflict(enchantment, otherIds)) reason = 'incompatível com outro encanto';
-    else if (enchantmentSlotsUsed(Array.from(selectedIds)) > MAX_ENCHANTMENTS) reason = 'excede o limite de encantos';
-    else if (!enchantmentRequirementsMet(enchantment, selectedIds)) {
-      reason = 'requer ' + enchantmentRequirementLabel(enchantment);
-    }
-    const disabled = reason && enchantment.id !== current;
-    const costLabel = enchantmentSlotCost(enchantment) > 1 ? ' [conta como 2]' : '';
-    return '<option value="' + escapeHtml(enchantment.id) + '"' +
-      (enchantment.id === current ? ' selected' : '') + (disabled ? ' disabled' : '') + '>' +
-      escapeHtml(enchantment.nome + costLabel + (reason && enchantment.id !== current ? ' (' + reason + ')' : '')) + '</option>';
-  }).join('');
-  return '<select class="improvement-select" data-action="enchantment" data-slot="' + slotIndex + '" aria-label="' +
-    (slotIndex + 1) + 'º encanto"><option value="">Nenhum</option>' + options + '</select>';
-}

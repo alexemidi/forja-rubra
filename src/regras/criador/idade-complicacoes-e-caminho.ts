@@ -1,5 +1,4 @@
 (function(){
-const ATTR_NAMES={for:'Força',des:'Destreza',con:'Constituição',int:'Inteligência',sab:'Sabedoria',car:'Carisma'};
 const BANDS=(typeof window !== 'undefined' && window.__FORJA_DATA__?.BANDS) || (typeof DATA !== 'undefined' && DATA.BANDS) || {};
 const COMPLICATIONS=(typeof window !== 'undefined' && window.__FORJA_DATA__?.COMPLICATIONS) || (typeof DATA !== 'undefined' && DATA.COMPLICATIONS) || [];
 const GENERAL_COMPLICATIONS=(typeof window !== 'undefined' && window.__FORJA_DATA__?.GENERAL_COMPLICATIONS) || (typeof DATA !== 'undefined' && DATA.GENERAL_COMPLICATIONS) || [];
@@ -12,7 +11,6 @@ function ensure(){
 function multiplier(){return 1}
 function ranges(){return RegrasIdade.intervalos(BANDS)}
 function rule(){ensure();const band=BANDS[state.age.band],range=ranges()[state.age.band];return band&&range?Object.assign({},band,range):null}
-function overlap(){return false}
 function mods(){return RegrasIdade.modificadores(rule())}
 function clamp(){const result=RegrasIdade.limitar(state.age.years,rule());if(result)Object.assign(state.age,result)}
 const baseFinalAttrs=finalAttrs;
@@ -35,9 +33,6 @@ function isIndividualComplicationsActive(){
 function ageComplicationsLimit(){
   const r = rule();
   return state.age?.enabled ? Number(r?.count || 0) : 0;
-}
-function generalComplicationsLimit(){
-  return isIndividualComplicationsActive() ? 1 : 0;
 }
 
 const baseGeneralPowerSlots=generalPowerSlots;

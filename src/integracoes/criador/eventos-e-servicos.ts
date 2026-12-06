@@ -1340,7 +1340,6 @@ function originCombatSlot(index=Number(state.powers.activeSlot)||0){
  const req=originPowerSlotRequirement(index);
  return req?.category==='combate'||req?.category==='combate_ou_tormenta';
 }
-const originPowersBeforeBridge=originPowerNames;
 originPowerNames=function(){
  const origin=selectedStandardOrigin();
  const base=raceGeneralPowerSlots(),choices=originChoicePowerList();

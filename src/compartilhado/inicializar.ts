@@ -83,8 +83,6 @@
     const el=document.getElementById('forja-loader');
     if(el){el.classList.add('is-finished');el.hidden=true;}
   }
-  (window as any).showForjaTransition = showLoading;
-  (window as any).hideForjaTransition = endLoading;
   function waitForFrame(frame){
     endLoading();transitionOwner=frame;
     transitionTimer=setTimeout(()=>{if(transitionOwner===frame)showLoading()},180);

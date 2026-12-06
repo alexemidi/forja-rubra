@@ -588,21 +588,12 @@ function grantedPowerData(name){
 }
 function deityPowerValues(){return String(state.deity.power||'').split('|').slice(0,deityPowerCount())}
 function setDeityPower(index,value){const values=deityPowerValues();while(values.length<deityPowerCount())values.push('');values[index]=value;state.deity.power=values.join('|');if(typeof syncPartnersFromChoices==='function')syncPartnersFromChoices()}
-function allGrantedPowerNames(){return [...new Set(DATA.deities.flatMap(deity=>deity.poderes_concedidos||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR'))}
 function grantedPowerPairs(deity=null){
   let godList = deity ? [deity] : DATA.deities;
   if(!deity && state.deity?.strictAcceptedOnly){
     godList = godList.filter(deityAccepts);
   }
   return godList.flatMap(god=>(god.poderes_concedidos||[]).map(powerName=>({deity:god,powerName,data:grantedPowerData(powerName)}))).sort((a,b)=>a.powerName.localeCompare(b.powerName,'pt-BR')||a.deity.nome.localeCompare(b.deity.nome,'pt-BR'));
-}
-function deitySelectionStatus(deityName,powerName){
-  const deity=DATA.deities.find(item=>item.nome===deityName),index=Number(state.deity.activePowerIndex||0);
-  if(!deity||(deity.poderes_concedidos||[]).every(name=>slug(name)!==slug(powerName)))return{valid:false,message:'Este poder não pertence à divindade.'};
-  if(!Number.isInteger(index)||index<0||index>=deityPowerCount())return{valid:false,message:'Escolha um espaço válido para o poder.'};
-  const values=state.deity.name===deityName?deityPowerValues():[];
-  if(values.some((name,i)=>i!==index&&name&&slug(name)===slug(powerName)))return{valid:false,message:'Este poder já foi escolhido em outro espaço.'};
-  return{valid:true,selected:slug(values[index]||'')===slug(powerName)};
 }
 function renderDeityPowerDetail(powerName,deityName){
   const deity=DATA.deities.find(item=>item.nome===deityName);if(!powerName||!deity)return '<aside class="power-detail-panel"><div class="empty">Selecione um poder concedido à esquerda para conferir a divindade, suas obrigações e demais informações.</div></aside>';

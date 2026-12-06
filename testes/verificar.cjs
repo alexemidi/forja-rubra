@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{spawn}=require('node:child_process');
 const {JSDOM,VirtualConsole}=require('jsdom'),acorn=require('acorn');
-const root=path.resolve(__dirname,'..'),dist=require('../ferramentas/lib/saida.cjs').diretorioSaida(root),manifest=JSON.parse(fs.readFileSync(path.join(dist,'paginas.json')));
+const root=path.resolve(__dirname,'..'),dist=path.join(root,'dist'),manifest=JSON.parse(fs.readFileSync(path.join(dist,'paginas.json')));
 const results=[];
 function record(name,value){results.push({teste:name,...value});console.log(name,JSON.stringify(value))}
 function setup(w){w.HTMLCanvasElement.prototype.getContext=()=>null;w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});w.scrollTo=w.scrollBy=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};w.requestAnimationFrame=fn=>w.setTimeout(fn,0);w.structuredClone=structuredClone;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;w.confirm=()=>false;w.alert=()=>{};w.fetch=(url,opts)=>fetch(new URL(url,w.location.href),opts);w.URL.createObjectURL=()=> 'blob:teste';w.URL.revokeObjectURL=()=>{}}
@@ -527,5 +527,6 @@ async function open(page,port){const errors=[],vc=new VirtualConsole();vc.on('js
       }finally{await new Promise(resolve=>setTimeout(resolve,100));dom.window.close()}
     }
   }finally{server.kill()}
-  fs.writeFileSync(path.join(root,'docs/resultados-testes.json'),JSON.stringify({data:new Date().toISOString(),results},null,2));
+  fs.mkdirSync(path.join(root,'test-results'),{recursive:true});
+  fs.writeFileSync(path.join(root,'test-results/resultados-testes.json'),JSON.stringify({data:new Date().toISOString(),results},null,2));
 })().catch(error=>{console.error(error);process.exitCode=1});

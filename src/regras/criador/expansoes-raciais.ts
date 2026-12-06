@@ -112,10 +112,6 @@ function positionPowerDetail(){
   if(window.matchMedia?.('(max-width:860px)').matches&&selected&&!selected.classList.contains('hidden'))selected.after(detail);
   else browser.appendChild(detail);
 }
-function revealPowerDetail(){
-  positionPowerDetail();
-  if(window.matchMedia?.('(max-width:860px)').matches)document.querySelector('.power-row.selected')?.scrollIntoView({behavior:'smooth',block:'start'});
-}
 const bindPowerSearchBeforeFlow=bindPowerSearch;
 bindPowerSearch=function(){
   bindPowerSearchBeforeFlow();

@@ -63,4 +63,3 @@ function dualWeaponAttackReady(){
   const hasBigOffhand=characterHasFeature('arma_secundaria_grande')||characterHasFeature('arma_maior')||characterHasFeature('arma_secundaria');
   return held.length===2&&held.every(r=>r.item.tipo==='arma'&&r.grip!=='duas_maos')&&(hasBigOffhand||held.some(r=>r.grip==='leve'))&&characterHasFeature('estilo_de_duas_armas');
 }
-function isOffhandWeaponEquipped(){return heldItemRecords().some(r=>r.id===equipmentState().offhandId)}

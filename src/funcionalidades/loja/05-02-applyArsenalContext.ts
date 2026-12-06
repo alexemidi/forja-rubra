@@ -1081,29 +1081,6 @@ if(typeof renderBackpack==='function'){
   };
 }
 
-function ensureCraftSimulationModal(){
-  let modal=document.getElementById('craftSimulationModal');
-  if(modal)return modal;
-  modal=document.createElement('div');
-  modal.id='craftSimulationModal';
-  modal.className='modal-backdrop';
-  modal.hidden=true;
-  modal.innerHTML='<section class="modal-panel craft-simulation-panel" role="dialog" aria-modal="true" style="width:min(580px, calc(100vw - 24px));background:#121626;color:#e2e8f0;border:1px solid #334155;border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,0.8);overflow:hidden;">'
-    + '<header class="modal-header" style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #283049;background:#181d33;">'
-    + '<h2 id="craftSimTitle" style="margin:0;font-size:1.15rem;display:flex;align-items:center;gap:8px;color:#fff;">Simulação de Fabricação</h2>'
-    + '<button class="modal-close" type="button" data-action="close-craft-modal" aria-label="Fechar" style="background:none;border:none;color:#94a3b8;font-size:1.5rem;cursor:pointer;line-height:1;">×</button>'
-    + '</header>'
-    + '<div class="modal-body" id="craftSimBody" style="padding:20px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;max-height:calc(85dvh - 120px);"></div>'
-    + '<footer class="modal-actions" id="craftSimFooter" style="display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid #283049;background:#181d33;"></footer>'
-    + '</section>';
-  document.body.appendChild(modal);
-  modal.addEventListener('click',event=>{
-    if(event.target===modal||event.target.closest('[data-action="close-craft-modal"]')){
-      closeModal(modal);
-    }
-  });
-  return modal;
-}
 
 function openCraftSimulationModal(item, options={}, existingTarget=null){
   const instance={itemId:item.id,quantity:1,...options};

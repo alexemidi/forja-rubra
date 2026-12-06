@@ -1222,10 +1222,6 @@ function characterMysticAffinities(){
 }
 
 const allTrainedSkillsBeforePassives=allTrainedSkills;
-function mysticAffinityTrainedSkill(){
-  const affs = characterMysticAffinities(), data = characterMysticElementData();
-  return affs.length ? data[affs[0]]?.skill : null;
-}
 allTrainedSkills=function(){
   const values=allTrainedSkillsBeforePassives(), data = characterMysticElementData();
   for(const effect of selectedFeatureEffects())if(['pericia_treinada','treinar_pericia'].includes(effect.tipo)){for(const id of effect.pericias||[effect.periciaId])if(id)values.push(id)}

@@ -186,7 +186,7 @@ test('portal e backup em tela pequena',async({page})=>{
     await page.goto('/'+name+'.html');
     await expect(page.locator('html')).toHaveAttribute('data-forja-ready','true');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-    await page.screenshot({path:'docs/tela-'+name+'-mobile.png',fullPage:true});
+    await page.screenshot({path:'test-results/tela-'+name+'-mobile.png',fullPage:true});
   }
 });
 
@@ -376,7 +376,7 @@ test('ficha: parceiros abaixo da redução e moedas dentro da mochila',async({pa
  const dialogBox=await modal.locator('.conditions-modal-dialog').boundingBox();
  const closeBox=await modal.locator('#conditionsCloseBottomBtn').boundingBox();
  expect(closeBox.y+closeBox.height).toBeLessThanOrEqual(dialogBox.y+dialogBox.height);
- await page.screenshot({path:'docs/condicoes-ampliadas.png'});
+ await page.screenshot({path:'test-results/condicoes-ampliadas.png'});
  const icons=await modal.locator('[data-select-condition] svg').evaluateAll(els=>els.map(el=>el.innerHTML));
  expect(new Set(icons).size).toBe(icons.length);
  expect(await modal.locator('#forjaConditionsList').evaluate(el=>el.scrollHeight<=el.clientHeight+1)).toBe(true);
@@ -482,7 +482,7 @@ test('estábulo: catálogo exclusivo e montaria persistida sem alterar outros pa
  expect(hero.partners[1]).toMatchObject({type:'cao_de_caca',partnerType:'Montaria',mountSize:'Médio',tier:'veterano'});
  await page.reload();await expect(page.locator('html')).toHaveAttribute('data-forja-ready','true');
  await expect(page.locator('.stable-owned')).toHaveCount(1);
- await page.screenshot({path:'docs/estabulo.png',fullPage:true});
+ await page.screenshot({path:'test-results/estabulo.png',fullPage:true});
 });
 
 test('carregamento: fundo opaco e transição de iframe lenta oculta a interface',async({page})=>{
@@ -493,7 +493,7 @@ test('carregamento: fundo opaco e transição de iframe lenta oculta a interface
  await expect(page.locator('html')).toHaveAttribute('data-forja-loading','true');
  expect(await page.locator('#forja-loader').evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(8, 8, 12)');
  expect(await page.locator('.shell').evaluate(el=>getComputedStyle(el).visibility)).toBe('hidden');
- await page.screenshot({path:'docs/carregamento-opaco.png'});
+ await page.screenshot({path:'test-results/carregamento-opaco.png'});
  release();await expect(page.locator('html')).not.toHaveAttribute('data-forja-loading','true');
  await expect(page.locator('#forja-loader')).toBeHidden();
 });
