@@ -201,8 +201,12 @@
         "src/funcionalidades/grimorio/02-00-cards.ts"
       ],
       [
+        "src/compartilhado/auth/supabase-config.ts",
+        "src/compartilhado/auth/servico-autenticacao.ts",
+        "src/compartilhado/auth/sincronizacao-nuvem.ts",
         "src/compartilhado/drawer/drawer-ui.ts",
         "src/compartilhado/topbar-unificada.ts",
+        "src/funcionalidades/auth/00-00-auth-ui.ts",
         "src/funcionalidades/grimorio/03-00-loader.ts"
       ],
       [
@@ -260,8 +264,12 @@
         "src/funcionalidades/guilda/03-01-guilda-ui.ts"
       ],
       [
+        "src/compartilhado/auth/supabase-config.ts",
+        "src/compartilhado/auth/servico-autenticacao.ts",
+        "src/compartilhado/auth/sincronizacao-nuvem.ts",
         "src/compartilhado/icones.ts",
         "src/compartilhado/drawer/drawer-ui.ts",
+        "src/funcionalidades/auth/00-00-auth-ui.ts",
         "src/compartilhado/topbar-unificada.ts",
         "src/funcionalidades/guilda/04-00-loader.ts"
       ],
@@ -413,10 +421,14 @@
   "termos": {
     "scripts": [
       [
+        "src/compartilhado/auth/supabase-config.ts",
+        "src/compartilhado/auth/servico-autenticacao.ts",
+        "src/compartilhado/auth/sincronizacao-nuvem.ts",
         "src/compartilhado/icones.ts",
         "src/compartilhado/drawer/drawer-ui.ts",
         "src/compartilhado/footer/footer-ui.ts",
-        "src/compartilhado/topbar-unificada.ts"
+        "src/compartilhado/topbar-unificada.ts",
+        "src/funcionalidades/auth/00-00-auth-ui.ts"
       ],
       [
         "src/compartilhado/voltar-ao-topo.ts"
@@ -428,9 +440,13 @@
   "mapa": {
     "scripts": [
       [
+        "src/compartilhado/auth/supabase-config.ts",
+        "src/compartilhado/auth/servico-autenticacao.ts",
+        "src/compartilhado/auth/sincronizacao-nuvem.ts",
         "src/compartilhado/icones.ts",
         "src/compartilhado/drawer/drawer-ui.ts",
         "src/compartilhado/footer/footer-ui.ts",
+        "src/funcionalidades/auth/00-00-auth-ui.ts",
         "src/compartilhado/topbar-unificada.ts",
         "src/funcionalidades/mapa/00-00-mapa.ts"
       ],
@@ -595,8 +611,12 @@
         "src/funcionalidades/estabulo/estabulo.ts"
       ],
       [
+        "src/compartilhado/auth/supabase-config.ts",
+        "src/compartilhado/auth/servico-autenticacao.ts",
+        "src/compartilhado/auth/sincronizacao-nuvem.ts",
         "src/compartilhado/icones.ts",
         "src/compartilhado/drawer/drawer-ui.ts",
+        "src/funcionalidades/auth/00-00-auth-ui.ts",
         "src/compartilhado/topbar-unificada.ts"
       ],
       [

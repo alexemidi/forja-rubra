@@ -1,9 +1,75 @@
 /* ==============================================================================
-   FORJA T20: Estilos de Autenticação e Nuvem (Minimalista e Chanfrado)
+   FORJA T20: Estilos de Autenticação e Nuvem
    ============================================================================== */
 
-@media (max-width: 760px) {
-  
-  
-  
+.auth-setup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(9, 7, 8, 0.88);
+  backdrop-filter: blur(5px);
+}
+
+.auth-setup-backdrop[hidden] {
+  display: none;
+}
+
+.auth-setup-modal {
+  width: min(100%, 460px);
+  padding: 20px;
+  background: var(--panel, #110d0f);
+  border: 1px solid var(--line, #4a252a);
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+}
+
+.auth-setup-modal h2 {
+  margin: 0 0 8px;
+  color: var(--gold2, #f5c879);
+  font-size: 1.15rem;
+}
+
+.auth-setup-modal p {
+  margin: 0 0 16px;
+  color: var(--muted, #c9b2aa);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.auth-setup-fields {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.auth-setup-fields label {
+  display: grid;
+  gap: 5px;
+  color: var(--cream, #f5eee6);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.auth-setup-fields input {
+  width: 100%;
+  padding: 9px 10px;
+  color: var(--cream, #f5eee6);
+  background: var(--bg2, #100b0d);
+  border: 1px solid var(--line, #4a252a);
+  border-radius: 4px;
+  font: inherit;
+}
+
+.auth-setup-fields input:focus {
+  outline: 2px solid var(--gold, #e9ad59);
+  outline-offset: 1px;
+}
+
+.auth-setup-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }

@@ -202,10 +202,10 @@
   align-items: center;
   gap: 5px;
   padding: 5px 9px;
-  background: rgba(96, 165, 250, 0.1);
-  border: 1px solid rgba(96, 165, 250, 0.35);
+  background: var(--surface2);
+  border: 1px solid var(--gold, #e9ad59);
   border-radius: 4px;
-  color: #93c5fd;
+  color: var(--gold2, #f5c879);
   font-size: 0.7rem;
   font-weight: 700;
   cursor: pointer;
@@ -213,9 +213,9 @@
 }
 
 .drawer-sync-btn:hover {
-  background: rgba(96, 165, 250, 0.25);
-  border-color: #60a5fa;
-  color: #fff;
+  background: var(--surface3);
+  border-color: var(--gold2, #f5c879);
+  color: var(--cream, #f5eee6);
 }
 
 .drawer-sync-btn:disabled {
@@ -252,13 +252,23 @@
   width: 16px;
   height: 16px;
   border-radius: 2px;
-  background: #fff;
+  background: var(--cream, #f5eee6);
   color: #1a1a1a;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 900;
   font-size: 0.65rem;
+}
+
+.drawer-login-icon .forja-svg {
+  width: 13px;
+  height: 13px;
+}
+
+.drawer-login-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 
 /* Links de Navegação da Gaveta */

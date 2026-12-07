@@ -9,6 +9,7 @@
     let client = supabaseClient;
     const listeners = new Set();
     let usuarioAtual = null;
+    let inicializacao = Promise.resolve();
 
     function definirCliente(novoCliente) {
       client = novoCliente;
@@ -16,6 +17,13 @@
         client.auth.onAuthStateChange((evento, session) => {
           usuarioAtual = session?.user || null;
           notificarListeners(evento, usuarioAtual);
+        });
+        inicializacao = obterSessao().then(session => {
+          notificarListeners('INITIAL_SESSION', session?.user || null);
+          return session;
+        }).catch(error => {
+          console.error('[Forja Auth] Não foi possível recuperar a sessão:', error);
+          return null;
         });
       }
     }
@@ -78,14 +86,10 @@
       if (!client || !client.auth) {
         return null;
       }
-      try {
-        const { data, error } = await client.auth.getSession();
-        if (error || !data?.session) return null;
-        usuarioAtual = data.session.user;
-        return data.session;
-      } catch {
-        return null;
-      }
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      usuarioAtual = data?.session?.user || null;
+      return data?.session || null;
     }
 
     function obterUsuarioAtual() {
@@ -114,6 +118,7 @@
       loginComGoogle,
       logout,
       obterSessao,
+      inicializacao: () => inicializacao,
       obterUsuarioAtual,
       estaAutenticado,
       aoMudarEstado

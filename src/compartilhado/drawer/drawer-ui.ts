@@ -15,6 +15,11 @@
     }[c]));
   }
 
+  function mensagemErroAutenticacao(error) {
+    const message = error && typeof error === 'object' && 'message' in error ? String(error.message) : '';
+    return message || 'Falha ao autenticar com o Google.';
+  }
+
   function inicializarDrawer() {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
@@ -103,7 +108,7 @@
         userHeaderHtml = `
           <div class="drawer-user-card unauthenticated">
             <button class="drawer-login-btn" id="drawerLoginBtn" type="button">
-              <span class="drawer-login-icon">G</span>
+              <span class="drawer-login-icon">${icon('google', 'icon-sm')}</span>
               <span>Entrar com Google</span>
             </button>
           </div>
@@ -327,28 +332,37 @@
       // Logout imediato com a portinha (SEM POP-UP)
       document.getElementById('drawerDoorLogoutBtn')?.addEventListener('click', async () => {
         if (auth) {
-          await auth.logout();
-          atualizarConteudo();
-          if (typeof window.toast === 'function') {
-            window.toast('Sessão encerrada.');
+          try {
+            await auth.logout();
+            atualizarConteudo();
+            if (typeof window.toast === 'function') window.toast('Sessão encerrada.');
+          } catch (error) {
+            console.error('[Forja Auth] Falha ao encerrar a sessão:', error);
+            if (typeof window.toast === 'function') window.toast('Não foi possível encerrar a sessão.', 'error');
           }
         }
       });
 
       // Login caso deslogado
       document.getElementById('drawerLoginBtn')?.addEventListener('click', async () => {
-        fechar();
+        const loginButton = document.getElementById('drawerLoginBtn');
         if (auth) {
           try {
             const cfg = window.SupabaseConfig ? window.SupabaseConfig.obterConfiguracao() : { isConfigured: false };
             if (!cfg.isConfigured && window.ForjaAuthUI?.abrirModalConfiguracaoSupabase) {
+              fechar();
               window.ForjaAuthUI.abrirModalConfiguracaoSupabase();
               return;
             }
+            if (loginButton) {
+              loginButton.disabled = true;
+              loginButton.innerHTML = `${icon('sync', 'icon-sm')} <span>Conectando…</span>`;
+            }
             await auth.loginComGoogle();
-          } catch (e) {
-            console.error(e);
-            if (typeof window.toast === 'function') window.toast('Falha ao autenticar com o Google.');
+          } catch (error) {
+            console.error('[Forja Auth] Falha ao autenticar com o Google:', error);
+            if (typeof window.toast === 'function') window.toast(mensagemErroAutenticacao(error), 'error');
+            atualizarConteudo();
           }
         }
       });

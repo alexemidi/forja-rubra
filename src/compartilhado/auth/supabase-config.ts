@@ -13,6 +13,26 @@
     supabaseAnonKey: (typeof window !== 'undefined' && window.__FORJA_ENV__?.SUPABASE_ANON_KEY) || ''
   };
 
+  function normalizarUrlSupabase(valor) {
+    const entrada = String(valor || '').trim();
+    if (!entrada) return '';
+
+    let candidato = entrada;
+    if (/^[a-z0-9-]+$/i.test(candidato)) {
+      candidato = `https://${candidato}.supabase.co`;
+    } else if (!/^https?:\/\//i.test(candidato)) {
+      candidato = `https://${candidato}`;
+    }
+
+    try {
+      const url = new URL(candidato);
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
+      return `${url.protocol}//${url.host}`.replace(/\/$/, '');
+    } catch {
+      return '';
+    }
+  }
+
   function obterConfiguracao() {
     let url = DEFAULT_CONFIG.supabaseUrl;
     let anonKey = DEFAULT_CONFIG.supabaseAnonKey;
@@ -28,27 +48,30 @@
       }
     }
 
+    const supabaseUrl = normalizarUrlSupabase(url);
     return {
-      supabaseUrl: url,
+      supabaseUrl,
       supabaseAnonKey: anonKey,
-      isConfigured: Boolean(url && anonKey)
+      isConfigured: Boolean(supabaseUrl && anonKey)
     };
   }
 
   function criarClienteSupabase(customConfig = null, customFactory = null) {
-    // A versão de validação só conecta à nuvem mediante ativação explícita.
-    if (!customFactory && typeof window !== 'undefined' && window.__FORJA_ENV__?.ENABLE_CLOUD !== true) return null;
+    // ENABLE_CLOUD=false é uma trava explícita; configurações públicas válidas ativam a nuvem.
+    if (!customFactory && typeof window !== 'undefined' && window.__FORJA_ENV__?.ENABLE_CLOUD === false) return null;
     const config = customConfig || obterConfiguracao();
+    const supabaseUrl = normalizarUrlSupabase(config.supabaseUrl);
     if (!config.supabaseUrl || !config.supabaseAnonKey) {
       return null;
     }
+    if (!supabaseUrl) return null;
 
     if (typeof customFactory === 'function') {
-      return customFactory(config.supabaseUrl, config.supabaseAnonKey);
+      return customFactory(supabaseUrl, config.supabaseAnonKey);
     }
 
     if (typeof window !== 'undefined' && window.supabase && typeof window.supabase.createClient === 'function') {
-      return window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+      return window.supabase.createClient(supabaseUrl, config.supabaseAnonKey, {
         auth: {
           persistSession: true,
           autoRefreshToken: true,
@@ -61,6 +84,7 @@
   }
 
   const SupabaseConfig = Object.freeze({
+    normalizarUrlSupabase,
     obterConfiguracao,
     criarClienteSupabase
   });

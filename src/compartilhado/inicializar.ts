@@ -1,6 +1,13 @@
 /* Inicialização comum. Os catálogos não são gravados no armazenamento pessoal. */
 (()=>{
   'use strict';
+  // As configurações abaixo são públicas por definição: URL e publishable key.
+  // Chaves secret/service_role nunca devem ser adicionadas ao cliente.
+  window.__FORJA_ENV__={
+    SUPABASE_URL:'https://jjbjmpeglgqmmgpibeam.supabase.co',
+    SUPABASE_ANON_KEY:'sb_publishable_vcj6YaqSFZJiUBOL0lDXpw_3sM1Okl3',
+    ...window.__FORJA_ENV__
+  };
   const page=document.currentScript.dataset.page;
   const base=new URL('../../',document.currentScript.src),contexts=new Map();
   const getFetch = () => (typeof window !== 'undefined' && typeof window.fetch === 'function' ? window.fetch : null)
@@ -36,6 +43,17 @@
   let pdfPromise;
   const styleRequests=new Map();
   const pagePreloads=new Map();
+  const nuvemConfigurada=()=>{
+    const env=window.__FORJA_ENV__;
+    if(env?.ENABLE_CLOUD===false)return false;
+    if(env?.ENABLE_CLOUD===true)return true;
+    if(env?.SUPABASE_URL&&env?.SUPABASE_ANON_KEY)return true;
+    try{
+      return Boolean(localStorage.getItem('forja-supabase-url')&&localStorage.getItem('forja-supabase-anon-key'));
+    }catch{
+      return false;
+    }
+  };
   /**
    * Baixa os recursos de uma página sem executar seus scripts. A navegação
    * continua usando a inicialização normal, mas encontra os arquivos no cache
@@ -142,8 +160,12 @@
   },true);
   window.__FORJA_READY__=(async()=>{
     // O modo local não depende da rede para iniciar.
-    if(window.__FORJA_ENV__?.ENABLE_CLOUD===true && !window.supabase){
-      await script('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+    if(nuvemConfigurada() && !window.supabase){
+      try{
+        await script('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+      }catch(error){
+        console.error('[Forja Auth] O SDK da nuvem não pôde ser carregado:',error);
+      }
     }
     await script('js/runtime.js');
     const token=new URL(location.href).searchParams.get('sessao');

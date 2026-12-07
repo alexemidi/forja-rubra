@@ -41,6 +41,11 @@ const mockClient = SupabaseConfig.criarClienteSupabase(
 );
 assert(factoryChamada, 'Factory customizada deve ser invocada');
 assert.equal(mockClient.url, 'https://test.supabase.co');
+const mockClientComId = SupabaseConfig.criarClienteSupabase(
+  { supabaseUrl: 'jjbjmpeglgqmmgpibeam', supabaseAnonKey: 'public-key' },
+  (url, key) => ({ url, key })
+);
+assert.equal(mockClientComId.url, 'https://jjbjmpeglgqmmgpibeam.supabase.co', 'ID do projeto deve ser convertido na URL completa');
 console.log('✔ SupabaseConfig validado com sucesso!');
 
 // 3. Validação do Serviço de Autenticação
@@ -85,6 +90,9 @@ const unsubscribe = authService.aoMudarEstado((evt, usr) => {
 
 // Testar login com Google
 (async () => {
+  await authService.inicializacao();
+  assert.equal(authService.estaAutenticado(), true, 'A sessão existente deve ser restaurada na inicialização');
+
   const loginRes = await authService.loginComGoogle('https://forja.app/ficha.html');
   assert.equal(signInProvider, 'google', 'Provider deve ser google');
   assert.equal(redirectUrl, 'https://forja.app/ficha.html', 'Redirect URL deve ser respeitada');
